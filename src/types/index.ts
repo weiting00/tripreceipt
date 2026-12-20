@@ -1,0 +1,85 @@
+export interface Trip {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  jpyToTwd: number | null;
+}
+
+export interface Card {
+  id: string;
+  brand: string; // 收據上的卡別（Mastercard / VISA / JCB / AMEX / 其他）
+  last4: string | null; // 收據上明確印出的卡號末四碼
+  nickname: string; // 使用者取的名字；沒取時 = 卡別 + 卡號
+  feeRate: number; // e.g. 0.015 for 1.5%
+  statementTwd: Record<string, number>; // key = tripId，台灣信用卡帳單台幣金額（不含手續費）
+  statementCycle: Record<string, { start: string; end: string }>; // key = tripId，帳單週期
+}
+
+export type PaymentType = 'CREDIT_CARD' | 'IC_CARD' | 'E_PAY' | 'CASH' | 'UNKNOWN';
+
+export interface Payment {
+  type: PaymentType;
+  cardId: string | null;
+  printedLast4: string | null;
+  /** 交通卡 / 電子支付的發行或服務名稱，例如 Suica、LINE Pay。 */
+  providerName?: string | null;
+  amountJpy: number;
+}
+
+export type ReceiptStatus = 'PENDING' | 'PARSED' | 'FAILED';
+export type TxType = 'PURCHASE' | 'TOPUP' | 'REFUND';
+export type Confidence = 'HIGH' | 'LOW';
+export type ReceiptSource = 'OCR' | 'MANUAL';
+
+export interface ReceiptItem {
+  id: string;
+  tripId: string;
+  imageId: string | null; // 手動新增時為 null
+  source: ReceiptSource;
+  status: ReceiptStatus;
+  txType: TxType;
+  date: string | null; // YYYY-MM-DD
+  time: string | null; // HH:mm
+  merchantRaw: string;
+  merchantZh: string;
+  summaryZh: string;
+  totalJpy: number | null;
+  dccTwd: number | null;
+  payments: Payment[];
+  confidence: Confidence;
+  ocrConfirmed: boolean; // 辨識內容已確認
+  manuallyEdited: boolean; // 手改過的欄位，重新辨識時不得覆蓋
+  reviewed: boolean; // 逐筆核對時按過「確認這筆」
+  /** 使用者選擇忽略的異常種類；舊資料沒有這個欄位時視為空陣列。 */
+  ignoredAnomalies?: AnomalyKind[];
+}
+
+// AI provider output (before being merged into a ReceiptItem)
+export interface ReceiptDraft {
+  txType: TxType;
+  date: string | null;
+  time: string | null;
+  merchantRaw: string;
+  merchantZh: string;
+  summaryZh: string;
+  totalJpy: number | null;
+  dccTwd: number | null;
+  payments: Payment[];
+  confidence: Confidence;
+}
+
+export type AnomalyKind =
+  | 'LOW_CONFIDENCE'
+  | 'MISSING_CARD'
+  | 'MISSING_LAST4'
+  | 'DCC'
+  | 'DUPLICATE'
+  | 'FAILED';
+
+export interface Anomaly {
+  kind: AnomalyKind;
+  receiptId: string;
+  label: string;
+  detail: string;
+}

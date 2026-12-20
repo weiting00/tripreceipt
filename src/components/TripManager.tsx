@@ -1,0 +1,90 @@
+import { useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { useReceiptStore } from '@/store/useReceiptStore';
+import type { Trip } from '@/types';
+
+export function TripManager() {
+  const { trips, currentTripId, setCurrentTrip, addTrip, updateTrip, deleteTrip } = useReceiptStore();
+  const [editing, setEditing] = useState<Trip | null>(null);
+  const [name, setName] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [open, setOpen] = useState(false);
+
+  const startNew = () => {
+    setEditing(null);
+    setName('');
+    setStartDate('');
+    setEndDate('');
+  };
+
+  const startEdit = (trip: Trip) => {
+    setEditing(trip);
+    setName(trip.name);
+    setStartDate(trip.startDate);
+    setEndDate(trip.endDate);
+  };
+
+  const save = () => {
+    if (!name || !startDate || !endDate) return;
+    if (editing) updateTrip(editing.id, { name, startDate, endDate });
+    else addTrip({ id: `trip-${Date.now()}`, name, startDate, endDate, jpyToTwd: null });
+    startNew();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="管理旅程／新增旅程" className="h-8 w-8 shrink-0 text-slate-500">
+          <Plus className="h-4 w-4" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogTitle>管理旅程</DialogTitle>
+        <p className="mt-1 text-[11px] text-slate-500">可新增、修改或刪除旅程。刪除旅程會一併刪除它的收據。</p>
+
+        <div className="mt-3 space-y-2">
+          {trips.map((trip) => (
+            <Card key={trip.id} className={`flex items-center gap-2 p-2.5 ${trip.id === currentTripId ? 'border-primary' : ''}`}>
+              <button className="min-w-0 flex-1 text-left" onClick={() => { setCurrentTrip(trip.id); setOpen(false); }}>
+                <p className="truncate text-[13px] font-medium">{trip.name}</p>
+                <p className="text-[10px] text-slate-500 tabular-nums">{trip.startDate} – {trip.endDate}</p>
+              </button>
+              <Button variant="ghost" size="icon" onClick={() => startEdit(trip)} aria-label="修改旅程">
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" className="text-danger" onClick={() => deleteTrip(trip.id)} aria-label="刪除旅程">
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </Card>
+          ))}
+        </div>
+
+        <div className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+          <p className="flex items-center gap-1 text-[12px] font-semibold">
+            {editing ? <><Pencil className="h-3.5 w-3.5" />修改旅程</> : <><Plus className="h-3.5 w-3.5" />新增旅程</>}
+          </p>
+          <label className="block text-[11px] font-medium text-slate-500">旅程名稱
+            <Input className="mt-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="例如 日本東京 2026 春" />
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-[11px] font-medium text-slate-500">出發日
+              <Input className="mt-1" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            </label>
+            <label className="block text-[11px] font-medium text-slate-500">回國日
+              <Input className="mt-1" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+            </label>
+          </div>
+          <div className="flex gap-2">
+            <Button className="flex-1" onClick={save}>{editing ? '儲存修改' : '新增旅程'}</Button>
+            {editing && <Button variant="outline" onClick={startNew}>取消</Button>}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
