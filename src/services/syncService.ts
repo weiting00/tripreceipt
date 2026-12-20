@@ -38,16 +38,8 @@ export async function signInWithEmail(email: string): Promise<{ error?: string }
     email,
     options: { shouldCreateUser: true, emailRedirectTo: redirectTo },
   });
-  if (error) {
-    // fallback: 有些專案 redirect URL 設定不符時，改用 Site URL（不帶 redirectTo）
-    const msg = (error.message || '').toLowerCase();
-    if (msg.includes('redirect') || msg.includes('invalid path') || msg.includes('url')) {
-      const retry = await c.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-      if (!retry.error) return {};
-    }
-    return { error: error.message };
-  }
-  return {};
+  // 不自動重寄：redirect 設錯時直接顯示錯誤，避免一次登入寄兩封信撞到 Supabase 上限。
+  return error ? { error: error.message } : {};
 }
 
 export async function verifyOtp(email: string, token: string): Promise<{ error?: string }> {
