@@ -505,7 +505,7 @@ export function ReceiptCard({
       className={cn(
         'overflow-hidden scroll-mt-3',
         item.reviewed && mode === 'reconcile' && 'border-green-200',
-        highlighted && 'border-primary bg-blue-50/40 ring-1 ring-primary/30',
+        highlighted && 'border-primary/40 bg-mushikuriiro/25 ring-1 ring-primary/20',
       )}
     >
       <div className="p-3" onClick={() => onEdit?.(item.id)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onEdit?.(item.id); }}>

@@ -4,25 +4,56 @@ export default {
   theme: {
     extend: {
       colors: {
+        // design.md: 千梅記帳（Senbai Ledger）語意色
         primary: {
-          DEFAULT: '#2563eb',
-          foreground: '#ffffff',
+          DEFAULT: '#21261E', // sensaicha / primary-container
+          foreground: '#FFFFFF',
         },
         success: {
-          DEFAULT: '#16a34a',
-          soft: '#f0fdf4',
+          DEFAULT: '#006D39',
+          soft: '#EAF5EE',
         },
         warn: {
-          DEFAULT: '#d97706',
-          soft: '#fffbeb',
+          DEFAULT: '#835400',
+          soft: '#FFF6E8',
         },
         danger: {
-          DEFAULT: '#dc2626',
-          soft: '#fef2f2',
+          DEFAULT: '#BA1A1A',
+          soft: '#FFF0EE',
+        },
+        // design.md core accents
+        sensaicha: '#21261E',
+        umenezu: '#9B7F86',
+        mushikuriiro: '#EBE6B8',
+        // warm neutral scale (mapped to slate for existing class compatibility)
+        slate: {
+          50: '#FAFAF2',
+          100: '#F5F4EC',
+          200: '#E9E8E1',
+          300: '#DBDAD3',
+          400: '#A9AAA3',
+          500: '#757871',
+          600: '#5C5F58',
+          700: '#454842',
+          800: '#30312C',
+          900: '#1B1C17',
+          950: '#12140F',
         },
       },
       fontFamily: {
         sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Gelasio"', '"Noto Sans TC"', 'serif'],
+        mono: ['"Spline Sans Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      borderRadius: {
+        sm: '6px',
+        DEFAULT: '10px',
+        md: '12px',
+        lg: '16px',
+        xl: '24px',
+      },
+      boxShadow: {
+        soft: '0 1px 2px rgba(33, 38, 30, 0.04), 0 4px 12px rgba(33, 38, 30, 0.03)',
       },
     },
   },
