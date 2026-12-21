@@ -16,6 +16,7 @@ export interface PersistedState {
   receipts: ReceiptItem[];
   currentTripId: string;
   selectedCardId: string;
+  updatedAt?: string;
 }
 
 const STATE_KEY = 'app-state';
