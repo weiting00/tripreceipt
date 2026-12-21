@@ -33,9 +33,9 @@ export function ReceiptsPage() {
   const syncConfigured = isSyncConfigured();
   const syncOn = syncConfigured && authed;
   return (
-    <div className="space-y-3 px-4 py-3">
+    <div className="space-y-5 px-5 py-5">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-bold">收據</h1>
+        <h1 className="font-display text-[24px] font-semibold leading-8">收據</h1>
         <div className="flex items-center gap-2">
           {syncOn ? (
             <span className="inline-flex items-center gap-1 text-[10px] text-green-700"><Cloud className="h-3 w-3" />雲端同步中</span>
@@ -56,7 +56,7 @@ export function ReceiptsPage() {
         onChange={(e) => { if (e.target.files) void handleFiles(e.target.files); e.target.value = ''; }}
       />
 
-      <Card className="p-3">
+      <Card className="p-4">
         <Button className="h-12 w-full text-[15px]" onClick={() => photoRef.current?.click()}>
           <Plus className="h-5 w-5" />新增收據
         </Button>
@@ -73,7 +73,7 @@ export function ReceiptsPage() {
         </p>
       )}
       {!syncConfigured && (
-        <Card className="p-3">
+        <Card className="p-4">
           <p className="text-[13px] font-medium">雲端同步（避免資料遺失）</p>
           <p className="mt-1 text-[11px] leading-5 text-slate-500">
             還沒設定雲端，資料目前只在這台裝置。設定後用同一個 Email 登入，不同裝置也能看到同一份資料。
@@ -81,7 +81,7 @@ export function ReceiptsPage() {
         </Card>
       )}
       {syncConfigured && !authed && (
-        <Card className="p-3">
+        <Card className="p-4">
           <p className="text-[13px] font-medium">登入後開始雲端同步</p>
           <p className="mt-1 text-[11px] leading-5 text-slate-500">
             輸入 Email 收登入連結或驗證碼。同一個 Email 在不同裝置登入，就是同一份資料。
@@ -154,9 +154,9 @@ export function ReceiptsPage() {
         </div>
       )}
 
-      <div className="flex items-center gap-2 pt-1">
-        <span className="text-[13px] font-medium">收據列表</span>
-        <span className="ml-auto text-[11px] text-slate-400 tabular-nums">{list.length} 筆</span>
+      <div className="flex items-center gap-2 pt-2">
+        <span className="text-[14px] font-semibold">收據列表</span>
+        <span className="ml-auto text-[12px] text-slate-500 tabular-nums">{list.length} 筆</span>
       </div>
 
       {list.map((item) => (
