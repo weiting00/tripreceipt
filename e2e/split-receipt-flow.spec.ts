@@ -1,0 +1,75 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+function draft(merchantZh: string, totalJpy: number) {
+  return {
+    draft: {
+      txType: 'PURCHASE',
+      date: '2026-12-25',
+      time: '12:30',
+      merchantRaw: merchantZh,
+      merchantZh,
+      summaryZh: merchantZh,
+      totalJpy,
+      dccTwd: null,
+      payments: [{ type: 'CASH', cardId: null, printedLast4: null, amountJpy: totalJpy }],
+      confidence: 'HIGH',
+    },
+  };
+}
+
+async function addCompanion(page: Page) {
+  await page.getByRole('button', { name: '旅伴' }).click();
+  await page.getByPlaceholder('名字').fill('小明');
+  await page.getByRole('dialog').getByRole('button', { name: '新增旅伴' }).click();
+  await page.getByRole('button', { name: '關閉' }).click();
+}
+
+test('分帳頁拍收據：誰付的決定是否進個人對帳，刪除分帳不刪收據', async ({ page }) => {
+  let calls = 0;
+  await page.route('**/api/parse-receipt', async (route) => {
+    calls += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(draft(calls === 1 ? '拉麵店' : '咖啡店', 1200)),
+    });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: '分帳' }).click();
+  await addCompanion(page);
+
+  await page.locator('input[type="file"]').setInputFiles({ name: 'ramen.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByRole('heading', { name: '新增分帳' })).toBeVisible();
+  await expect(page.getByPlaceholder('例如 拉麵')).toHaveValue('拉麵店');
+  await expect(page.getByPlaceholder('整數圓')).toHaveValue('1200');
+  await page.locator('label', { hasText: '誰付的' }).getByRole('combobox').click();
+  await page.getByRole('option', { name: '小明' }).click();
+  await page.getByRole('button', { name: '新增分帳' }).last().click();
+
+  await expect(page.getByText('拉麵店')).toBeVisible();
+  await page.getByRole('button', { name: '收據', exact: true }).click();
+  await expect(page.getByText('拉麵店')).toBeVisible();
+  await page.getByRole('button', { name: '對帳' }).click();
+  await expect(page.getByText('拉麵店')).toHaveCount(0);
+
+  await page.getByRole('button', { name: '分帳' }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: 'coffee.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByRole('heading', { name: '新增分帳' })).toBeVisible();
+  await expect(page.getByPlaceholder('例如 拉麵')).toHaveValue('咖啡店');
+  await page.getByRole('button', { name: '新增分帳' }).last().click();
+
+  await page.getByRole('button', { name: '對帳' }).click();
+  await expect(page.getByText('咖啡店')).toBeVisible();
+  await expect(page.getByText('拉麵店')).toHaveCount(0);
+
+  await page.getByRole('button', { name: '分帳' }).click();
+  await page.getByRole('button', { name: '刪除 拉麵店' }).click();
+  await page.getByRole('button', { name: '收據', exact: true }).click();
+  await expect(page.getByText('拉麵店')).toBeVisible();
+});

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -15,7 +15,8 @@ import {
   simplifyDebts,
 } from '@/logic/splitEngine';
 import { useReceiptStore } from '@/store/useReceiptStore';
-import type { SplitCurrency, SplitExpense, SplitMode } from '@/types';
+import { useReceiptUpload } from '@/hooks/useReceiptUpload';
+import type { ReceiptItem, SplitCurrency, SplitExpense, SplitMode } from '@/types';
 
 const modeLabels: Record<SplitMode, string> = {
   EQUAL: '均分',
@@ -46,8 +47,13 @@ export function SplitPage() {
 
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [editing, setEditing] = useState<SplitExpense | null>(null);
+  const [sourceReceipt, setSourceReceipt] = useState<ReceiptItem | null>(null);
+  const [companionOpen, setCompanionOpen] = useState(false);
   const [settlementOpen, setSettlementOpen] = useState(false);
   const [settlementDefaults, setSettlementDefaults] = useState<SettlementDefaults>({ currency: 'JPY' });
+  const photoRef = useRef<HTMLInputElement>(null);
+  const { uploading, error, setError, handleFiles } = useReceiptUpload();
+  const hasCompanion = companions.some((c) => c.tripId === currentTripId && !c.archived);
 
   const tripExpenses = useMemo(
     () => splitExpenses
@@ -70,8 +76,17 @@ export function SplitPage() {
     .map((cur) => ({ cur, v: balances[cur][ME] ?? 0 }))
     .filter((x) => x.v !== 0);
 
-  const openNew = () => { setEditing(null); setExpenseOpen(true); };
-  const openEdit = (e: SplitExpense) => { setEditing(e); setExpenseOpen(true); };
+  const openNew = () => {
+    if (!hasCompanion) { setCompanionOpen(true); return; }
+    setEditing(null);
+    setSourceReceipt(null);
+    setExpenseOpen(true);
+  };
+  const openPick = () => {
+    if (!hasCompanion) { setCompanionOpen(true); return; }
+    photoRef.current?.click();
+  };
+  const openEdit = (e: SplitExpense) => { setEditing(e); setSourceReceipt(null); setExpenseOpen(true); };
   const openSettlement = (defaults: SettlementDefaults) => {
     setSettlementDefaults(defaults);
     setSettlementOpen(true);
@@ -82,7 +97,7 @@ export function SplitPage() {
       <div className="flex items-center gap-2">
         <h1 className="font-display text-[24px] font-semibold leading-8">分帳</h1>
         <div className="ml-auto flex items-center gap-2">
-          <CompanionDialog />
+          <Button variant="outline" size="sm" onClick={() => setCompanionOpen(true)}>旅伴</Button>
           <Button size="sm" onClick={openNew}>新增分帳</Button>
         </div>
       </div>
@@ -164,6 +179,32 @@ export function SplitPage() {
       </Card>
 
       <div className="space-y-3">
+        <input
+          ref={photoRef}
+          type="file"
+          accept="image/*,.heic,.heif"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (!file) return;
+            void handleFiles([file], (ids) => {
+              const receipt = useReceiptStore.getState().receipts.find((r) => r.id === ids[0]);
+              if (receipt) { setEditing(null); setSourceReceipt(receipt); setExpenseOpen(true); }
+            });
+          }}
+        />
+        <Card className="p-4">
+          <Button className="h-12 w-full text-[15px]" onClick={openPick}>
+            <Plus className="h-5 w-5" />拍收據
+          </Button>
+        </Card>
+        {uploading > 0 && (
+          <p className="flex items-center gap-1.5 text-[12px] text-primary">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />正在辨識 {uploading} 張…
+          </p>
+        )}
+        {error && <p className="text-[12px] text-danger">{error}</p>}
         {tripExpenses.length === 0 && <p className="text-[12px] text-slate-500">還沒有分帳</p>}
         {tripExpenses.map((e) => (
           <Card key={e.id} className="p-4">
@@ -190,7 +231,13 @@ export function SplitPage() {
         ))}
       </div>
 
-      <SplitExpenseDialog open={expenseOpen} onOpenChange={setExpenseOpen} expense={editing} />
+      <CompanionDialog open={companionOpen} onOpenChange={setCompanionOpen} />
+      <SplitExpenseDialog
+        open={expenseOpen}
+        onOpenChange={(v) => { setExpenseOpen(v); if (!v) setSourceReceipt(null); }}
+        expense={editing}
+        sourceReceipt={sourceReceipt}
+      />
       <SettlementDialog open={settlementOpen} onOpenChange={setSettlementOpen} {...settlementDefaults} />
     </div>
   );

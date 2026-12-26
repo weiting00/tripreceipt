@@ -8,7 +8,12 @@ import { Input } from '@/components/ui/input';
 import { useReceiptStore } from '@/store/useReceiptStore';
 import type { Companion } from '@/types';
 
-export function CompanionDialog() {
+interface Props {
+  open?: boolean;
+  onOpenChange?: (v: boolean) => void;
+}
+
+export function CompanionDialog({ open: controlledOpen, onOpenChange }: Props = {}) {
   const companions = useReceiptStore((s) => s.companions);
   const splitExpenses = useReceiptStore((s) => s.splitExpenses);
   const settlements = useReceiptStore((s) => s.settlements);
@@ -17,7 +22,13 @@ export function CompanionDialog() {
   const setCompanionArchived = useReceiptStore((s) => s.setCompanionArchived);
   const deleteCompanion = useReceiptStore((s) => s.deleteCompanion);
 
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (v: boolean) => {
+    if (controlledOpen === undefined) setInternalOpen(v);
+    onOpenChange?.(v);
+    if (!v) { setName(''); setError(''); }
+  };
   const [name, setName] = useState('');
   const [error, setError] = useState('');
 
@@ -42,13 +53,12 @@ export function CompanionDialog() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => {
-      setOpen(v);
-      if (!v) { setName(''); setError(''); }
-    }}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm">旅伴</Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={setOpen}>
+      {controlledOpen === undefined && (
+        <DialogTrigger asChild>
+          <Button variant="outline" size="sm">旅伴</Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogTitle>旅伴</DialogTitle>
         <div className="mt-4 space-y-2">

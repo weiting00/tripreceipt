@@ -6,6 +6,7 @@ import {
   computeShares,
   computeSplitBalances,
   estimateSplitTwd,
+  isMyReceipt,
   partyLabel,
   simplifyDebts,
 } from './splitEngine';
@@ -117,5 +118,11 @@ describe('helpers', () => {
     expect(partyLabel(ME, [])).toBe('我');
     expect(partyLabel('c1', [{ id: 'c1', tripId: 't1', name: '小明', createdAt: '' }])).toBe('小明');
     expect(partyLabel('x', [])).toBe('已移除旅伴');
+  });
+
+  it('個人對帳只列我付的收據（舊資料視為我付）', () => {
+    expect(isMyReceipt({})).toBe(true);
+    expect(isMyReceipt({ paidBy: ME })).toBe(true);
+    expect(isMyReceipt({ paidBy: 'c1' })).toBe(false);
   });
 });

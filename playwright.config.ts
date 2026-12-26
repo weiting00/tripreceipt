@@ -19,7 +19,7 @@ export default defineConfig({
     },
   ],
   projects: [
-    { name: 'app', testMatch: ['a11y.spec.ts', 'tap-targets.spec.ts'], use: { baseURL: 'http://127.0.0.1:5193' } },
+    { name: 'app', testMatch: ['a11y.spec.ts', 'tap-targets.spec.ts', 'split-receipt-flow.spec.ts'], use: { baseURL: 'http://127.0.0.1:5193' } },
     { name: 'login', testMatch: 'login-a11y.spec.ts', use: { baseURL: 'http://127.0.0.1:5194' } },
   ],
   use: {

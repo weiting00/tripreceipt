@@ -6,12 +6,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { estimateSplitTwd, ME, partyLabel } from '@/logic/splitEngine';
 import { useReceiptStore } from '@/store/useReceiptStore';
-import type { SplitCurrency, SplitExpense, SplitMode } from '@/types';
+import type { ReceiptItem, SplitCurrency, SplitExpense, SplitMode } from '@/types';
 
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   expense: SplitExpense | null;
+  sourceReceipt?: ReceiptItem | null;
 }
 
 const modeLabels: Record<SplitMode, string> = {
@@ -32,7 +33,7 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-export function SplitExpenseDialog({ open, onOpenChange, expense }: Props) {
+export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt }: Props) {
   const currentTripId = useReceiptStore((s) => s.currentTripId);
   const trips = useReceiptStore((s) => s.trips);
   const companions = useReceiptStore((s) => s.companions);
@@ -40,6 +41,7 @@ export function SplitExpenseDialog({ open, onOpenChange, expense }: Props) {
   const cards = useReceiptStore((s) => s.cards);
   const addSplitExpense = useReceiptStore((s) => s.addSplitExpense);
   const updateSplitExpense = useReceiptStore((s) => s.updateSplitExpense);
+  const updateReceipt = useReceiptStore((s) => s.updateReceipt);
 
   const [title, setTitle] = useState('');
   const [currency, setCurrency] = useState<SplitCurrency>('JPY');
@@ -55,10 +57,10 @@ export function SplitExpenseDialog({ open, onOpenChange, expense }: Props) {
   const trip = trips.find((t) => t.id === currentTripId);
   const tripCompanions = companions.filter((c) => c.tripId === currentTripId);
   const parties = [ME, ...tripCompanions.map((c) => c.id)];
-  const sourceReceipt = expense?.sourceReceiptId
-    ? receipts.find((r) => r.id === expense.sourceReceiptId)
+  const linkedReceipt = (expense?.sourceReceiptId ?? sourceReceipt?.id)
+    ? receipts.find((r) => r.id === (expense?.sourceReceiptId ?? sourceReceipt?.id))
     : undefined;
-  const cardId = sourceReceipt?.payments.find((p) => p.type === 'CREDIT_CARD' && p.cardId)?.cardId;
+  const cardId = linkedReceipt?.payments.find((p) => p.type === 'CREDIT_CARD' && p.cardId)?.cardId;
   const card = cardId ? cards.find((c) => c.id === cardId) : undefined;
 
   useEffect(() => {
@@ -78,6 +80,19 @@ export function SplitExpenseDialog({ open, onOpenChange, expense }: Props) {
       }
       setWeightStr(w);
       setDate(expense.date ?? '');
+    } else if (sourceReceipt) {
+      const isDcc = sourceReceipt.dccTwd !== null;
+      const recognized = sourceReceipt.status !== 'FAILED' && sourceReceipt.merchantZh !== '辨識中…';
+      setTitle(recognized ? sourceReceipt.merchantZh || sourceReceipt.merchantRaw : '');
+      setCurrency(isDcc ? 'TWD' : 'JPY');
+      const amt = isDcc ? sourceReceipt.dccTwd : sourceReceipt.totalJpy;
+      setAmountStr(amt !== null ? String(amt) : '');
+      setBaseJpy(sourceReceipt.totalJpy !== null ? String(sourceReceipt.totalJpy) : '');
+      setPaidBy(ME);
+      setSplitMode('EQUAL');
+      setParticipants([ME, ...tripCompanions.filter((c) => !c.archived).map((c) => c.id)]);
+      setWeightStr({});
+      setDate(sourceReceipt.date ?? today());
     } else {
       setTitle('');
       setCurrency('JPY');
@@ -89,7 +104,7 @@ export function SplitExpenseDialog({ open, onOpenChange, expense }: Props) {
       setWeightStr({});
       setDate(today());
     }
-  }, [open, expense?.id]);
+  }, [open, expense?.id, sourceReceipt?.id]);
 
   const convertToTwd = (jpyText: string): string => {
     const jpy = Number(jpyText);
@@ -140,6 +155,7 @@ export function SplitExpenseDialog({ open, onOpenChange, expense }: Props) {
       weights = w;
     }
 
+    const sourceReceiptId = expense?.sourceReceiptId ?? sourceReceipt?.id ?? null;
     const record: SplitExpense = {
       id: expense?.id ?? `split-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
       tripId: currentTripId,
@@ -151,11 +167,13 @@ export function SplitExpenseDialog({ open, onOpenChange, expense }: Props) {
       participants,
       weights,
       date: date || null,
-      sourceReceiptId: expense?.sourceReceiptId ?? null,
+      sourceReceiptId,
       createdAt: expense?.createdAt ?? new Date().toISOString(),
     };
     if (expense) updateSplitExpense(expense.id, record);
     else addSplitExpense(record);
+    // 同一份收據決定是否進個人對帳；沒照片的手動分帳不影響收據。
+    if (sourceReceiptId) updateReceipt(sourceReceiptId, { paidBy });
     onOpenChange(false);
   };
 

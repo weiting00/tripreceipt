@@ -1,8 +1,13 @@
-import type { Card, Companion, SettlementRecord, SplitCurrency, SplitExpense, Trip } from '@/types';
+import type { Card, Companion, ReceiptItem, SettlementRecord, SplitCurrency, SplitExpense, Trip } from '@/types';
 import { estimateTwd, formatJpy, formatTwd } from './calcEngine';
 
 export const ME = 'me';
 export const SPLIT_CURRENCIES: SplitCurrency[] = ['JPY', 'TWD'];
+
+/** 個人對帳只列我付的收據；舊資料沒有 paidBy 時視為我付。 */
+export function isMyReceipt(receipt: Pick<ReceiptItem, 'paidBy'>): boolean {
+  return (receipt.paidBy ?? ME) === ME;
+}
 
 export interface DebtTransfer {
   fromId: string;

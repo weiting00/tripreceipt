@@ -22,6 +22,7 @@ import {
   sortByDateTime,
 } from '@/logic/calcEngine';
 import { CARD_BRANDS, cleanLast4, defaultCardName, normalizeBrand } from '@/logic/cardGrouping';
+import { isMyReceipt } from '@/logic/splitEngine';
 import type { PaymentType } from '@/types';
 
 const NO_BRAND = '__no_brand__';
@@ -54,7 +55,7 @@ export function ReconcilePage() {
   const [cardLast4Draft, setCardLast4Draft] = useState('');
 
   const trip = trips.find((t) => t.id === currentTripId);
-  const tripItems = receipts.filter((r) => r.tripId === currentTripId);
+  const tripItems = receipts.filter((r) => r.tripId === currentTripId && isMyReceipt(r));
 
   const derivedStart = tripItems.map((r) => r.date).filter((d): d is string => Boolean(d)).sort()[0] ?? trip?.startDate ?? null;
   const derivedEnd = tripItems.map((r) => r.date).filter((d): d is string => Boolean(d)).sort().slice(-1)[0] ?? trip?.endDate ?? null;

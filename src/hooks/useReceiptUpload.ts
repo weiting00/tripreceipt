@@ -19,7 +19,7 @@ export function useReceiptUpload() {
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState('');
 
-  const handleFiles = useCallback(async (files: FileList | File[]) => {
+  const handleFiles = useCallback(async (files: FileList | File[], onUploaded?: (ids: string[]) => void) => {
     const chosen = Array.from(files).filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
     if (chosen.length === 0) return;
     setError('');
@@ -52,6 +52,7 @@ export function useReceiptUpload() {
       }
     }
     if (lastRecognizedId) markRecent(lastRecognizedId);
+    onUploaded?.(pending.map((i) => i.id));
   }, [currentTripId, addReceipts, setReceiptStatus, replaceReceipt, markRecent]);
 
   return { uploading, error, setError, handleFiles };

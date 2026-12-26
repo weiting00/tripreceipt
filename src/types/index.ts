@@ -51,6 +51,8 @@ export interface ReceiptItem {
   ocrConfirmed: boolean; // 辨識內容已確認
   manuallyEdited: boolean; // 手改過的欄位，重新辨識時不得覆蓋
   reviewed: boolean; // 逐筆核對時按過「確認這筆」
+  /** 誰付的；舊資料與收據頁拍的留空，視為我付、進個人對帳。其餘為 Companion.id。 */
+  paidBy?: SplitPartyId;
   /** 使用者選擇忽略的異常種類；舊資料沒有這個欄位時視為空陣列。 */
   ignoredAnomalies?: AnomalyKind[];
 }
