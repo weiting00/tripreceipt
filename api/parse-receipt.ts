@@ -6,13 +6,22 @@ const env = () => ({
   GEMINI_MODEL: process.env.GEMINI_MODEL,
 });
 
+const errorJson = (error: string, status = 500) => new Response(JSON.stringify({ error }), {
+  status,
+  headers: { 'Content-Type': 'application/json; charset=utf-8' },
+});
+
 async function webHandler(req: Request): Promise<Response> {
+  let res: Response;
   try {
-    return await handleParseReceipt(req, env());
+    res = await handleParseReceipt(req, env());
   } catch (err) {
     console.error('parse-receipt failed', err);
-    return Response.json({ error: '辨識服務暫時異常，請稍後再試' }, { status: 500 });
+    res = errorJson('辨識服務暫時異常，請稍後再試');
   }
+  const headers = new Headers(res.headers);
+  headers.set('x-tripreceipt-handler', 'dual-v3');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
 /** 相容舊版 @vercel/node 的 Node.js (req, res) 簽章。 */
