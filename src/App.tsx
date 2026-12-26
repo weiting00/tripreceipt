@@ -64,13 +64,13 @@ export default function App() {
     <div className="mx-auto min-h-screen max-w-md bg-slate-50 shadow-sm">
       {/* ID 是最高層級；旅程在它下面（小而不佔位，預留之後加旅程）。 */}
       <div className="flex items-center gap-2 border-b border-slate-100 bg-white px-4 py-1.5">
-        <span className="shrink-0 text-[11px] font-bold tracking-wide text-primary">TripReceipt Align</span>
+        <span className="shrink-0 text-[12px] font-bold tracking-wide text-primary">TripReceipt Align</span>
         <AccountChip />
       </div>
       <div className="flex items-center gap-1.5 border-b border-slate-200 bg-white px-3 py-1">
-        <span className="shrink-0 text-[10px] text-slate-400">旅程</span>
+        <span className="shrink-0 text-[12px] text-slate-400">旅程</span>
         <Select value={currentTripId} onValueChange={setCurrentTrip}>
-          <SelectTrigger aria-label="選擇旅程" className="h-7 min-w-0 max-w-[72%] flex-1 rounded-full border-transparent bg-slate-50 px-2.5 text-[11px] font-medium text-slate-700 tabular-nums">
+          <SelectTrigger aria-label="選擇旅程" className="h-7 min-w-0 max-w-[72%] flex-1 rounded-full border-transparent bg-slate-50 px-2.5 text-[12px] font-medium text-slate-700 tabular-nums">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -102,7 +102,7 @@ export default function App() {
                 key={tab.key}
                 variant="ghost"
                 className={cn(
-                  'relative flex h-16 flex-1 flex-col gap-0.5 rounded-none text-[11px]',
+                  'relative flex h-16 flex-1 flex-col gap-0.5 rounded-none text-[12px]',
                   active ? 'text-primary' : 'text-slate-400',
                 )}
                 onClick={() => setActiveTab(tab.key)}
@@ -110,7 +110,7 @@ export default function App() {
                 <Icon className="h-5 w-5" />
                 {tab.label}
                 {tab.key === 'anomalies' && anomalyCount > 0 && (
-                  <span className="absolute right-[25%] top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] text-white tabular-nums">
+                  <span className="absolute right-[25%] top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[12px] text-white tabular-nums">
                     {anomalyCount}
                   </span>
                 )}

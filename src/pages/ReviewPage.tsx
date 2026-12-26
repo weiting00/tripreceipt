@@ -55,9 +55,9 @@ export function ReviewPage() {
         </Button>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-semibold">逐筆核對</p>
-          <p className="text-[10px] text-slate-500 tabular-nums">{filterLabel} · 已確認 {reviewedCount} / {list.length}</p>
+          <p className="text-[12px] text-slate-500 tabular-nums">{filterLabel} · 已確認 {reviewedCount} / {list.length}</p>
         </div>
-        <span className="text-[11px] text-slate-400 tabular-nums">{index + 1} / {list.length}</span>
+        <span className="text-[12px] text-slate-400 tabular-nums">{index + 1} / {list.length}</span>
       </div>
 
       <div className="flex-1 px-5 py-5">

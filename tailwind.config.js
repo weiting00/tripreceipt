@@ -39,16 +39,17 @@ export default {
         umenezu: '#9B7F86',
         mushikuriiro: '#EBE6B8',
         // warm neutral scale (mapped to slate for existing class compatibility)
+        // 400/500 在 #F5F4EC 上對比分別為 5.00:1 / 6.55:1（WCAG AA ≥ 4.5:1）
         slate: {
           50: '#FAFAF2',
           100: '#F5F4EC',
           200: '#E9E8E1',
           300: '#DBDAD3',
-          400: '#A9AAA3',
-          500: '#757871',
-          600: '#5C5F58',
-          700: '#454842',
-          800: '#30312C',
+          400: '#666A63',
+          500: '#555852',
+          600: '#454842',
+          700: '#30312C',
+          800: '#242620',
           900: '#1B1C17',
           950: '#12140F',
         },

@@ -28,9 +28,9 @@ export function ReceiptsPage() {
         <h1 className="font-display text-[24px] font-semibold leading-8">收據</h1>
         <div className="flex items-center gap-2">
           {syncOn ? (
-            <span className="inline-flex items-center gap-1 text-[10px] text-success"><Cloud className="h-3 w-3" />雲端同步中</span>
+            <span className="inline-flex items-center gap-1 text-[12px] text-success"><Cloud className="h-3 w-3" />雲端同步中</span>
           ) : (
-            <span className="text-[10px] text-warn">只存這台裝置</span>
+            <span className="text-[12px] text-warn">只存這台裝置</span>
           )}
           {demoMode && <Badge variant="neutral">示範資料</Badge>}
         </div>
@@ -58,20 +58,20 @@ export function ReceiptsPage() {
       </Card>
 
       {uploading > 0 && (
-        <p className="flex items-center gap-1.5 text-[11px] text-primary">
+        <p className="flex items-center gap-1.5 text-[12px] text-primary">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />正在辨識 {uploading} 張…
         </p>
       )}
       {!syncConfigured && (
         <Card className="p-4">
           <p className="text-[13px] font-medium">雲端同步（避免資料遺失）</p>
-          <p className="mt-1 text-[11px] leading-5 text-slate-500">
+          <p className="mt-1 text-[12px] leading-5 text-slate-500">
             還沒設定雲端，資料目前只在這台裝置。設定後用同一個 Email 登入，不同裝置也能看到同一份資料。
           </p>
         </Card>
       )}
       {error && (
-        <div className="flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-[11px] text-danger">
+        <div className="flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-[12px] text-danger">
           <span className="min-w-0 flex-1">
             {error}
             {error.includes('GEMINI_API_KEY') && (

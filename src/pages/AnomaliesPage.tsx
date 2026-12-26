@@ -40,7 +40,7 @@ export function AnomaliesPage() {
       {grouped.length === 0 && (
         <Card className="p-8 text-center">
           <p className="text-[13px] font-medium text-success">目前沒有異常</p>
-          <p className="mt-1 text-[11px] text-slate-400">所有收據的資料都完整了。</p>
+          <p className="mt-1 text-[12px] text-slate-400">所有收據的資料都完整了。</p>
         </Card>
       )}
 

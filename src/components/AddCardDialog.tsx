@@ -66,7 +66,7 @@ export function AddCardDialog({
       <DialogContent>
         <DialogTitle>新增卡片分組</DialogTitle>
         <div className="mt-4 space-y-3">
-          <label className="block text-[11px] font-medium text-slate-500">卡別
+          <label className="block text-[12px] font-medium text-slate-500">卡別
             <Select value={brand} onValueChange={setBrand}>
               <SelectTrigger className="mt-1"><SelectValue placeholder="選擇卡別" /></SelectTrigger>
               <SelectContent>
@@ -74,7 +74,7 @@ export function AddCardDialog({
               </SelectContent>
             </Select>
           </label>
-          <label className="block text-[11px] font-medium text-slate-500">卡號末四碼
+          <label className="block text-[12px] font-medium text-slate-500">卡號末四碼
             <Input
               className="mt-1"
               inputMode="numeric"
@@ -84,10 +84,10 @@ export function AddCardDialog({
               onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
             />
           </label>
-          <label className="block text-[11px] font-medium text-slate-500">卡片名稱
+          <label className="block text-[12px] font-medium text-slate-500">卡片名稱
             <Input className="mt-1" placeholder="例如：玉山 Mastercard（沒填用卡別 + 卡號）" value={name} onChange={(e) => setName(e.target.value)} />
           </label>
-          {error && <p className="text-[11px] text-danger">{error}</p>}
+          {error && <p className="text-[12px] text-danger">{error}</p>}
         </div>
         <div className="sticky bottom-0 -mx-5 -mb-5 mt-5 border-t border-slate-100 bg-white px-5 pb-5 pt-3">
           <Button className="w-full" onClick={add}>新增分組</Button>

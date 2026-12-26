@@ -186,7 +186,7 @@ export function ReconcilePage() {
     <div className="space-y-5 px-5 py-5">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-[11px] text-slate-500">日期範圍</p>
+          <p className="text-[12px] text-slate-500">日期範圍</p>
           <p className="text-[12px] font-medium tabular-nums text-slate-700">{periodLabel}</p>
         </div>
         <Button variant="outline" size="sm" className="h-8" onClick={() => setDateOpen(true)}>
@@ -245,7 +245,7 @@ export function ReconcilePage() {
           <div className="mt-2 space-y-2">
             {activeCardId ? (
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <label className="block text-[11px] font-medium text-slate-600">帳單金額 (NT$)
+                <label className="block text-[12px] font-medium text-slate-600">帳單金額 (NT$)
                   <Input
                     className="mt-1 h-10 bg-white text-sm font-semibold tabular-nums"
                     inputMode="numeric"
@@ -257,11 +257,11 @@ export function ReconcilePage() {
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <div className="min-w-0 rounded-lg bg-white px-2.5 py-2">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-[11px] text-slate-500">明細加總</p>
+                      <p className="text-[12px] text-slate-500">明細加總</p>
                       <p className="text-base font-semibold tabular-nums text-primary">{appTwd === null ? '—' : formatTwd(appTwd)}</p>
                     </div>
-                    <p className="mt-0.5 text-[11px] tabular-nums text-slate-400">{formatJpy(appJpy)}</p>
-                    <div className="mt-1 flex items-center gap-1 text-[10px] text-slate-400">
+                    <p className="mt-0.5 text-[12px] tabular-nums text-slate-400">{formatJpy(appJpy)}</p>
+                    <div className="mt-1 flex items-center gap-1 text-[12px] text-slate-400">
                       <span>匯率 1 JPY = {trip?.jpyToTwd ?? '—'} TWD</span>
                       <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="編輯匯率" onClick={openRate}>
                         <Pencil className="h-3 w-3" />
@@ -270,22 +270,22 @@ export function ReconcilePage() {
                   </div>
                   <div className="min-w-0 rounded-lg bg-white px-2.5 py-2">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-[11px] text-slate-500">差額</p>
+                      <p className="text-[12px] text-slate-500">差額</p>
                       <p className={`text-base font-semibold tabular-nums ${diff === 0 ? 'text-success' : 'text-warn'}`}>
                         {diff === null ? '—' : formatTwd(Math.abs(diff))}
                       </p>
                     </div>
                   </div>
                 </div>
-                {dccTwd !== 0 && <p className="mt-2 text-[10px] text-slate-400">含台幣結帳 {formatTwd(dccTwd)}</p>}
+                {dccTwd !== 0 && <p className="mt-2 text-[12px] text-slate-400">含台幣結帳 {formatTwd(dccTwd)}</p>}
               </div>
             ) : (
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-[11px] text-slate-500">明細加總</p>
+                  <p className="text-[12px] text-slate-500">明細加總</p>
                   <p className="text-base font-semibold tabular-nums text-slate-800">{formatJpy(appJpy)}</p>
                 </div>
-                {dccTwd !== 0 && <p className="mt-1 text-[10px] text-slate-400">含台幣結帳 {formatTwd(dccTwd)}</p>}
+                {dccTwd !== 0 && <p className="mt-1 text-[12px] text-slate-400">含台幣結帳 {formatTwd(dccTwd)}</p>}
               </div>
             )}
           </div>
@@ -299,7 +299,7 @@ export function ReconcilePage() {
           onClick={() => setReviewMode(true)}
         >
           逐筆比對
-          {anomalies.length > 0 && <span className="ml-1 rounded-full bg-warn-soft px-1.5 text-[10px] text-warn">{anomalies.length}</span>}
+          {anomalies.length > 0 && <span className="ml-1 rounded-full bg-warn-soft px-1.5 text-[12px] text-warn">{anomalies.length}</span>}
         </Button>
         <Button className="h-11 text-[14px]" onClick={() => startNewReceipt(activeCardId)}>
           <Plus className="h-4 w-4" />新增明細
@@ -329,7 +329,7 @@ export function ReconcilePage() {
         <DialogContent>
           <DialogTitle>匯率</DialogTitle>
           <div className="mt-4 space-y-3">
-            <label className="block text-[11px] font-medium text-slate-500">1 JPY = ? TWD
+            <label className="block text-[12px] font-medium text-slate-500">1 JPY = ? TWD
               <Input
                 className="mt-1"
                 inputMode="decimal"
@@ -338,7 +338,7 @@ export function ReconcilePage() {
                 onChange={(e) => setRateDraft(e.target.value)}
               />
             </label>
-            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div className="flex items-center justify-between gap-2 text-[12px] text-slate-500">
               <span>{rateLoading ? '正在取得即時匯率…' : '已嘗試帶入即時匯率，可手動修改'}</span>
               <button type="button" className="shrink-0 text-primary underline-offset-2 hover:underline" onClick={() => void fetchLiveRate()}>重新取得</button>
             </div>
@@ -355,7 +355,7 @@ export function ReconcilePage() {
           <DialogTitle>編輯卡片分組</DialogTitle>
           {activeCardId && (
             <div className="mt-4 space-y-3">
-              <label className="block text-[11px] font-medium text-slate-500">卡別
+              <label className="block text-[12px] font-medium text-slate-500">卡別
                 <Select value={cardBrandDraft} onValueChange={setCardBrandDraft}>
                   <SelectTrigger className="mt-1"><SelectValue placeholder="選擇卡別" /></SelectTrigger>
                   <SelectContent>
@@ -364,7 +364,7 @@ export function ReconcilePage() {
                   </SelectContent>
                 </Select>
               </label>
-              <label className="block text-[11px] font-medium text-slate-500">卡號末四碼
+              <label className="block text-[12px] font-medium text-slate-500">卡號末四碼
                 <Input
                   className="mt-1"
                   inputMode="numeric"
@@ -374,7 +374,7 @@ export function ReconcilePage() {
                   onChange={(e) => setCardLast4Draft(e.target.value.replace(/\D/g, '').slice(0, 4))}
                 />
               </label>
-              <label className="block text-[11px] font-medium text-slate-500">卡片名稱
+              <label className="block text-[12px] font-medium text-slate-500">卡片名稱
                 <Input
                   className="mt-1"
                   placeholder={card ? `${normalizeBrand(card.brand) || ''} ${card.last4 ?? ''}`.trim() || '例如：玉山 Mastercard' : '例如：玉山 Mastercard'}
@@ -410,10 +410,10 @@ export function ReconcilePage() {
         <DialogContent>
           <DialogTitle>日期範圍</DialogTitle>
           <div className="mt-4 space-y-3">
-            <label className="block text-[11px] font-medium text-slate-500">開始日
+            <label className="block text-[12px] font-medium text-slate-500">開始日
               <Input className="mt-1" type="date" value={periodStart ?? derivedStart ?? ''} onChange={(e) => setPeriod(e.target.value || null, periodEnd ?? derivedEnd ?? null)} />
             </label>
-            <label className="block text-[11px] font-medium text-slate-500">結束日
+            <label className="block text-[12px] font-medium text-slate-500">結束日
               <Input className="mt-1" type="date" value={periodEnd ?? derivedEnd ?? ''} onChange={(e) => setPeriod(periodStart ?? derivedStart ?? null, e.target.value || null)} />
             </label>
           </div>

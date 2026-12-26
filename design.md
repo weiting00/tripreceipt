@@ -296,7 +296,8 @@ Component implementations live as individual HTML sticker sheet files in
 - [x] 登入改為獨立登入頁（Supabase 已設定但未登入時先顯示）
 - [x] 登入維持 Email 連結流程（目前 Supabase 內建信件範本不可編輯，不顯示驗證碼入口，避免誤導）
 - [x] 視覺／UX 檢查工具：`agent-browser`（A，只讀健檢）＋ `@axe-core/playwright`（D，長期 a11y 守門，`npm run test:e2e`）
-- [ ] 依健檢結果修可讀性（10–11px 字級、`text-slate-400` 對比不足、tap target < 44px）— 待使用者確認範圍
+- [x] 可讀性修正：最小字級調至 12px；warm neutral `slate-400/500` 與 `--muted-foreground` 對比收到 WCAG AA（6 頁 axe color-contrast = 0）
+- [ ] 觸控區 < 44px（旅程 selector / 管理旅程 / 日期 / 輸入框）— 待確認
 - [ ] 重複 pattern 抽出（PageHeader/EmptyState/SummaryCard）— 元件重複 2-3 次再做
 - [ ] Storybook — 元件約 20+ 或多人協作時再做
 
