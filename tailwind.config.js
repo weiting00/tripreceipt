@@ -58,13 +58,6 @@ export default {
         display: ['"Gelasio"', '"Noto Sans TC"', 'serif'],
         mono: ['"Spline Sans Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
-      borderRadius: {
-        sm: '6px',
-        DEFAULT: '10px',
-        md: '12px',
-        lg: '16px',
-        xl: '24px',
-      },
       borderColor: {
         DEFAULT: 'var(--border)',
       },

@@ -288,7 +288,7 @@ Component implementations live as individual HTML sticker sheet files in
 這份文件是視覺方向參考；實作以現有專案的 **Tailwind + shadcn/Radix** 為準，不另造 UI primitive。
 
 ### 目前進度（做到哪裡就更新這裡）
-- [x] Token 基礎：`src/index.css` CSS variables + `tailwind.config.js` 對接（含暖色 slate、sensaicha primary、語意色、圓角、字體、soft shadow）
+- [x] Token 基礎：`src/index.css` CSS variables + `tailwind.config.js` 對接（含暖色 slate、sensaicha primary、語意色、字體、soft shadow；圓角維持 Tailwind/shadcn 預設）
 - [x] shadcn 元件沿用：`src/components/ui/*`（Button/Card/Badge/Input/Tabs/Dialog/Select/Switch）
 - [x] 主要硬編碼狀態色已收回 semantic token（success/warn/danger）
 - [x] 收據頁 spacing/字級已先對齊（page `px-5 py-5`、section gap、card `p-4`）
