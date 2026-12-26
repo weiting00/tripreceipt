@@ -299,7 +299,7 @@ export function ReconcilePage() {
           onClick={() => setReviewMode(true)}
         >
           逐筆比對
-          {anomalies.length > 0 && <span className="ml-1 rounded-full bg-amber-100 px-1.5 text-[10px] text-amber-700">{anomalies.length}</span>}
+          {anomalies.length > 0 && <span className="ml-1 rounded-full bg-warn-soft px-1.5 text-[10px] text-warn">{anomalies.length}</span>}
         </Button>
         <Button className="h-11 text-[14px]" onClick={() => startNewReceipt(activeCardId)}>
           <Plus className="h-4 w-4" />新增明細
@@ -388,7 +388,7 @@ export function ReconcilePage() {
           {activeCardId && (
             <Button
               variant="outline"
-              className="mt-4 w-full border-red-200 text-danger hover:bg-red-50"
+              className="mt-4 w-full border-danger/20 text-danger hover:bg-danger-soft"
               onClick={() => {
                 if (!window.confirm('刪除此分組？分組內收據會保留，但會變成未分類。')) return;
                 deleteCard(activeCardId);

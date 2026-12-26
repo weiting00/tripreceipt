@@ -38,9 +38,9 @@ export function ReceiptsPage() {
         <h1 className="font-display text-[24px] font-semibold leading-8">收據</h1>
         <div className="flex items-center gap-2">
           {syncOn ? (
-            <span className="inline-flex items-center gap-1 text-[10px] text-green-700"><Cloud className="h-3 w-3" />雲端同步中</span>
+            <span className="inline-flex items-center gap-1 text-[10px] text-success"><Cloud className="h-3 w-3" />雲端同步中</span>
           ) : (
-            <span className="text-[10px] text-amber-700">只存這台裝置</span>
+            <span className="text-[10px] text-warn">只存這台裝置</span>
           )}
           {demoMode && <Badge variant="neutral">示範資料</Badge>}
         </div>
@@ -135,18 +135,18 @@ export function ReceiptsPage() {
         </Card>
       )}
       {error && (
-        <div className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-[11px] text-red-700">
+        <div className="flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-[11px] text-danger">
           <span className="min-w-0 flex-1">
             {error}
             {error.includes('GEMINI_API_KEY') && (
-              <span className="mt-1 block text-red-600">請在專案資料夾建立 .env，填入 GEMINI_API_KEY=你的金鑰，然後重啟 npm run dev。</span>
+              <span className="mt-1 block text-danger/80">請在專案資料夾建立 .env，填入 GEMINI_API_KEY=你的金鑰，然後重啟 npm run dev。</span>
             )}
           </span>
           <Button
             variant="ghost"
             size="icon"
             aria-label="關閉錯誤訊息"
-            className="h-5 w-5 shrink-0 text-red-700"
+            className="h-5 w-5 shrink-0 text-danger"
             onClick={() => setError('')}
           >
             <X className="h-3.5 w-3.5" />

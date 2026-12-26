@@ -280,3 +280,22 @@ Component implementations live as individual HTML sticker sheet files in
 - **Chip** → `@components/chip.html` — `chip-action`, `chip-input`, `chip-with-icon`
 - **Input Field** → `@components/input-field.html` — `input-field-text`, `input-field-icon`
 - **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
+
+---
+
+## Working Notes (for future AI / 開發備註)
+
+這份文件是視覺方向參考；實作以現有專案的 **Tailwind + shadcn/Radix** 為準，不另造 UI primitive。
+
+### 目前已做
+- CSS variables token：`src/index.css`
+- Tailwind token 對接：`tailwind.config.js`
+- shadcn 元件沿用：`src/components/ui/*`
+
+### 下一步規則（什麼時候做什麼）
+- **現在**：新功能一律使用既有 token + `src/components/ui/*`，不要新增硬編碼顏色/圓角/字級。
+- **有零散硬編碼顏色時**：優先收回 semantic token（primary/success/warn/danger/muted）。
+- **頁面開始不一致時**：先統一 spacing/字級規則（頁邊距 20px、區塊 20/24px、卡片 16px），一次只改一頁。
+- **元件重複 2-3 次時**：抽成 pattern/component（例如 PageHeader、EmptyState、SummaryCard），不要太早抽象。
+- **元件變多（約 20+）或多人協作時**：再考慮 Storybook；目前規模不需要。
+- **加新設計風格前**：先確認是否改 token 即可；不要直接改頁面邏輯。

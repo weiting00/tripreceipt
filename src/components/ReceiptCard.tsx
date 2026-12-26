@@ -436,7 +436,7 @@ export function ReceiptEditor({
             {!isNew && onDelete && (
               <Button
                 variant="outline"
-                className="border-red-200 text-danger hover:bg-red-50"
+                className="border-danger/20 text-danger hover:bg-danger-soft"
                 onClick={() => {
                   if (!window.confirm('刪除這筆明細？')) return;
                   onDelete(item.id);
@@ -504,7 +504,7 @@ export function ReceiptCard({
       ref={cardRef}
       className={cn(
         'overflow-hidden scroll-mt-3',
-        item.reviewed && mode === 'reconcile' && 'border-green-200',
+        item.reviewed && mode === 'reconcile' && 'border-success/30',
         highlighted && 'border-primary/40 bg-mushikuriiro/25 ring-1 ring-primary/20',
       )}
     >

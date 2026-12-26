@@ -25,13 +25,13 @@ export function AccountChip() {
     );
   }
   return (
-    <div className="ml-auto flex min-w-0 items-center gap-1.5 text-[10px] text-green-700">
+    <div className="ml-auto flex min-w-0 items-center gap-1.5 text-[10px] text-success">
       <Cloud className="h-3 w-3 shrink-0" />
       <span className="max-w-[42vw] truncate tabular-nums">{email ?? '已同步'}</span>
       <Button
         variant="ghost"
         size="sm"
-        className="h-6 shrink-0 px-1 text-[10px] text-green-700 underline"
+        className="h-6 shrink-0 px-1 text-[10px] text-success underline"
         onClick={() => { void signOut(); }}
       >
         登出
