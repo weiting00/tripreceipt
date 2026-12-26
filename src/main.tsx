@@ -24,6 +24,12 @@ const fingerprint = (s: ReturnType<typeof syncState>) => JSON.stringify(s);
 let syncReady = !isSyncConfigured();
 let lastPushedFingerprint = '';
 let localUpdatedAt: string | undefined;
+let latest: SyncPayload | undefined;
+let latestFp = '';
+/** 本機有尚未確認上雲的修改；此時不可讓雲端整份覆蓋本機。 */
+let localDirty = false;
+/** 啟動還原／首次同步完成前，不把既有本機資料視為「未上雲修改」。 */
+let bootstrapped = false;
 
 function hasLocalData(state: ReturnType<typeof syncState>) {
   return state.receipts.length > 0
@@ -53,6 +59,41 @@ function parseTime(v?: string) {
   return Number.isFinite(t) ? t : 0;
 }
 
+async function savePendingLocal() {
+  if (!latest) return;
+  const payload = latest;
+  window.clearTimeout(saveTimer);
+  await saveState(payload);
+}
+
+async function pushPendingCloud() {
+  if (!latest || !isSyncConfigured() || !syncReady) return;
+  const uid = await getUserId();
+  if (!uid) return;
+  const fp = latestFp;
+  if (fp === lastPushedFingerprint) { localDirty = false; return; }
+  const toPush: SyncPayload = { ...latest, updatedAt: localUpdatedAt ?? new Date().toISOString() };
+  try {
+    await pushCloudState(toPush);
+    lastPushedFingerprint = fp;
+    localDirty = false;
+    for (const r of toPush.receipts) {
+      if (r.imageId) void uploadImageIfNeeded(r.imageId).catch(() => {});
+    }
+  } catch (err) {
+    // 失敗時保留 latest / localDirty，下次網路恢復、切回或再有變動時重試；不覆蓋雲端。
+    console.warn('cloud sync push failed', err);
+  }
+}
+
+/** 切到背景或離開前，立即把待存的本機狀態寫入 IndexedDB 並嘗試上雲。 */
+async function flushPending() {
+  window.clearTimeout(saveTimer);
+  window.clearTimeout(pushTimer);
+  await savePendingLocal();
+  await pushPendingCloud();
+}
+
 let syncInFlight: Promise<void> | null = null;
 async function syncFromCloud() {
   if (syncInFlight) return syncInFlight;
@@ -76,6 +117,7 @@ async function syncFromCloud() {
         localUpdatedAt = payload.updatedAt;
         lastPushedFingerprint = localFp;
       }
+      localDirty = false;
       syncReady = true;
       return;
     }
@@ -99,11 +141,23 @@ async function syncFromCloud() {
     if (cloudFp === localFp) {
       localUpdatedAt = cloudPayload.updatedAt ?? localUpdatedAt;
       lastPushedFingerprint = cloudFp;
+      localDirty = false;
       syncReady = true;
       return;
     }
 
-    // 雲端空、 本機有內容：補上雲端（防止空雲端把本機清空）。
+    // 本機有尚未確認上雲的修改：先保住本機，不用雲端整份覆蓋。
+    if (localDirty) {
+      const payload: SyncPayload = { ...local, updatedAt: new Date().toISOString() };
+      await pushCloudState(payload);
+      localUpdatedAt = payload.updatedAt;
+      lastPushedFingerprint = localFp;
+      localDirty = false;
+      syncReady = true;
+      return;
+    }
+
+    // 雲端空、本機有內容：補上雲端（防止空雲端把本機清空）。
     if (!cloudHas && localHas) {
       const payload: SyncPayload = { ...local, updatedAt: new Date().toISOString() };
       await pushCloudState(payload);
@@ -151,6 +205,7 @@ async function bootstrap() {
   localUpdatedAt = local?.updatedAt;
   useReceiptStore.getState().hydrate(local);
   await syncFromCloud();
+  bootstrapped = true;
   onAuthChange(() => { void syncFromCloud(); });
 }
 
@@ -160,49 +215,34 @@ let saveTimer: number | undefined;
 let pushTimer: number | undefined;
 useReceiptStore.subscribe((state) => {
   if (!state.hydrated) return;
+  const base = syncState();
+  const fp = fingerprint(base);
+  if (fp !== lastPushedFingerprint) {
+    localUpdatedAt = new Date().toISOString();
+    if (bootstrapped) localDirty = true;
+  }
+  const payload: SyncPayload = { ...base, updatedAt: localUpdatedAt };
+  latest = payload;
+  latestFp = fp;
   window.clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => {
-    const base = {
-      trips: state.trips,
-      cards: state.cards,
-      receipts: state.receipts,
-      companions: state.companions,
-      splitExpenses: state.splitExpenses,
-      settlements: state.settlements,
-      currentTripId: state.currentTripId,
-      selectedCardId: state.selectedCardId,
-    };
-    const fp = fingerprint(base);
-    const changed = fp !== lastPushedFingerprint;
-    if (changed) localUpdatedAt = new Date().toISOString();
-    const payload: SyncPayload = { ...base, updatedAt: localUpdatedAt };
-    void saveState(payload);
-
-    if (isSyncConfigured()) {
-      window.clearTimeout(pushTimer);
-      pushTimer = window.setTimeout(async () => {
-        if (!syncReady) return;
-        const uid = await getUserId();
-        if (!uid) return;
-        if (fp === lastPushedFingerprint) return;
-        try {
-          const toPush: SyncPayload = { ...base, updatedAt: localUpdatedAt ?? new Date().toISOString() };
-          await pushCloudState(toPush);
-          lastPushedFingerprint = fp;
-          for (const r of payload.receipts) {
-            if (r.imageId) void uploadImageIfNeeded(r.imageId).catch(() => {});
-          }
-        } catch (err) {
-          console.warn('cloud sync push failed', err);
-        }
-      }, 1200);
-    }
+    void savePendingLocal().then(() => {
+      if (isSyncConfigured()) {
+        window.clearTimeout(pushTimer);
+        pushTimer = window.setTimeout(() => { void pushPendingCloud(); }, 1200);
+      }
+    });
   }, 250);
 });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') void flushPending();
+});
+window.addEventListener('pagehide', () => { void flushPending(); });
+window.addEventListener('online', () => { void pushPendingCloud(); });
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,
 );
-
