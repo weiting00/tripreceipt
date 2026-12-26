@@ -3,13 +3,12 @@ import { Cloud } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { isSyncConfigured, signInWithEmail, verifyOtp } from '@/services/syncService';
+import { isSyncConfigured, signInWithEmail } from '@/services/syncService';
 import { useAuthState } from '@/hooks/useAuthState';
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [codeSent, setCodeSent] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const { authed } = useAuthState();
@@ -44,50 +43,20 @@ export function LoginPage() {
             />
           </label>
 
-          {codeSent && (
-            <label className="block text-[12px] font-medium text-slate-600">驗證碼
-              <Input
-                className="mt-1"
-                inputMode="numeric"
-                placeholder="輸入 6 位數驗證碼"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                autoComplete="one-time-code"
-              />
-            </label>
-          )}
+          <Button
+            className="w-full"
+            disabled={busy || !email}
+            onClick={async () => {
+              setBusy(true); setError('');
+              const res = await signInWithEmail(email.trim());
+              setBusy(false);
+              if (res.error) setError(res.error); else setLinkSent(true);
+            }}
+          >
+            {linkSent ? '重寄登入連結' : '寄登入連結'}
+          </Button>
 
-          <div className="flex gap-2">
-            <Button
-              variant={codeSent ? 'outline' : 'default'}
-              className="flex-1"
-              disabled={busy || !email}
-              onClick={async () => {
-                setBusy(true); setError('');
-                const res = await signInWithEmail(email.trim());
-                setBusy(false);
-                if (res.error) setError(res.error); else setCodeSent(true);
-              }}
-            >
-              {codeSent ? '重寄驗證碼' : '寄驗證碼'}
-            </Button>
-            {codeSent && (
-              <Button
-                className="flex-1"
-                disabled={busy || !email || !code}
-                onClick={async () => {
-                  setBusy(true); setError('');
-                  const res = await verifyOtp(email.trim(), code.trim());
-                  setBusy(false);
-                  if (res.error) setError(res.error);
-                }}
-              >
-                登入
-              </Button>
-            )}
-          </div>
-
-          {codeSent && <p className="text-[11px] leading-5 text-slate-500">請到 Email 收 6 位數驗證碼，輸入後登入。</p>}
+          {linkSent && <p className="text-[11px] leading-5 text-slate-500">已寄出登入連結，請到 Email 點連結完成登入。</p>}
           {error && <p className="rounded-lg bg-danger-soft px-3 py-2 text-[12px] text-danger">{error}</p>}
         </div>
       </Card>
