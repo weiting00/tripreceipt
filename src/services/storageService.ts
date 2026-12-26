@@ -1,5 +1,5 @@
 import { createStore, del, entries, get, set, setMany } from 'idb-keyval';
-import type { Card, ReceiptItem, Trip } from '@/types';
+import type { Card, Companion, ReceiptItem, SettlementRecord, SplitExpense, Trip } from '@/types';
 
 /**
  * 圖片 Blob 與結構化資料分開存放。
@@ -16,6 +16,9 @@ export interface PersistedState {
   receipts: ReceiptItem[];
   currentTripId: string;
   selectedCardId: string;
+  companions?: Companion[];
+  splitExpenses?: SplitExpense[];
+  settlements?: SettlementRecord[];
   updatedAt?: string;
 }
 

@@ -1,0 +1,206 @@
+import { useMemo, useState } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { CompanionDialog } from '@/components/CompanionDialog';
+import { SettlementDialog } from '@/components/SettlementDialog';
+import { SplitExpenseDialog } from '@/components/SplitExpenseDialog';
+import {
+  ME,
+  SPLIT_CURRENCIES,
+  computeSplitBalances,
+  formatSplitAmount,
+  partyLabel,
+  simplifyDebts,
+} from '@/logic/splitEngine';
+import { useReceiptStore } from '@/store/useReceiptStore';
+import type { SplitCurrency, SplitExpense, SplitMode } from '@/types';
+
+const modeLabels: Record<SplitMode, string> = {
+  EQUAL: '均分',
+  EXACT: '自訂金額',
+  PERCENT: '百分比',
+  SHARES: '份數',
+};
+
+const currencyLabels: Record<SplitCurrency, string> = {
+  JPY: '¥ 日圓',
+  TWD: 'NT$ 台幣',
+};
+
+interface SettlementDefaults {
+  currency: SplitCurrency;
+  fromId?: string;
+  toId?: string;
+  amount?: number;
+}
+
+export function SplitPage() {
+  const currentTripId = useReceiptStore((s) => s.currentTripId);
+  const companions = useReceiptStore((s) => s.companions);
+  const splitExpenses = useReceiptStore((s) => s.splitExpenses);
+  const settlements = useReceiptStore((s) => s.settlements);
+  const copyReceiptsToSplits = useReceiptStore((s) => s.copyReceiptsToSplits);
+  const deleteSplitExpense = useReceiptStore((s) => s.deleteSplitExpense);
+  const deleteSettlement = useReceiptStore((s) => s.deleteSettlement);
+
+  const [expenseOpen, setExpenseOpen] = useState(false);
+  const [editing, setEditing] = useState<SplitExpense | null>(null);
+  const [settlementOpen, setSettlementOpen] = useState(false);
+  const [settlementDefaults, setSettlementDefaults] = useState<SettlementDefaults>({ currency: 'JPY' });
+
+  const tripExpenses = useMemo(
+    () => splitExpenses
+      .filter((e) => e.tripId === currentTripId)
+      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || b.createdAt.localeCompare(a.createdAt)),
+    [splitExpenses, currentTripId],
+  );
+  const tripSettlements = useMemo(
+    () => settlements
+      .filter((s) => s.tripId === currentTripId)
+      .sort((a, b) => b.date.localeCompare(a.date)),
+    [settlements, currentTripId],
+  );
+  const balances = useMemo(
+    () => computeSplitBalances(splitExpenses, settlements, currentTripId),
+    [splitExpenses, settlements, currentTripId],
+  );
+
+  const myLines = SPLIT_CURRENCIES
+    .map((cur) => ({ cur, v: balances[cur][ME] ?? 0 }))
+    .filter((x) => x.v !== 0);
+
+  const openNew = () => { setEditing(null); setExpenseOpen(true); };
+  const openEdit = (e: SplitExpense) => { setEditing(e); setExpenseOpen(true); };
+  const openSettlement = (defaults: SettlementDefaults) => {
+    setSettlementDefaults(defaults);
+    setSettlementOpen(true);
+  };
+
+  return (
+    <div className="space-y-5 px-5 py-5">
+      <div className="flex flex-wrap items-center gap-2">
+        {myLines.length === 0 ? (
+          <p className="text-[16px] font-semibold text-primary">已結清</p>
+        ) : myLines.map(({ cur, v }) => (
+          <p key={cur} className="text-[16px] font-semibold tabular-nums text-primary">
+            {v > 0 ? '我該收' : '我該付'} {formatSplitAmount(cur, Math.abs(v))}
+          </p>
+        ))}
+      </div>
+
+      <Tabs defaultValue="items">
+        <TabsList className="w-full">
+          <TabsTrigger value="items">明細</TabsTrigger>
+          <TabsTrigger value="settle">結算</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="items" className="mt-4 space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => copyReceiptsToSplits(currentTripId)}>
+              複製全部收據
+            </Button>
+            <CompanionDialog />
+            <Button size="sm" className="ml-auto" onClick={openNew}>新增分帳</Button>
+          </div>
+
+          {tripExpenses.length === 0 && <p className="text-[12px] text-slate-500">還沒有分帳</p>}
+          {tripExpenses.map((e) => (
+            <Card key={e.id} className="p-4">
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 flex-1 text-[14px] font-medium">{e.title}</p>
+                <p className="shrink-0 text-[16px] font-semibold tabular-nums text-primary">
+                  {formatSplitAmount(e.currency, e.amount)}
+                </p>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-slate-500">
+                <Badge variant="neutral">{modeLabels[e.splitMode]}</Badge>
+                <span>{partyLabel(e.paidBy, companions)} 付</span>
+                {e.date && <span className="tabular-nums">{e.date}</span>}
+                <div className="ml-auto flex items-center">
+                  <Button variant="ghost" size="icon" aria-label={`編輯 ${e.title}`} onClick={() => openEdit(e)}>
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="text-danger" aria-label={`刪除 ${e.title}`} onClick={() => deleteSplitExpense(e.id)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </TabsContent>
+
+        <TabsContent value="settle" className="mt-4 space-y-5">
+          {SPLIT_CURRENCIES.map((cur) => {
+            const bal = balances[cur];
+            const entries = Object.entries(bal).filter(([, v]) => v !== 0);
+            if (entries.length === 0) return null;
+            const transfers = simplifyDebts(bal);
+            return (
+              <div key={cur} className="space-y-3">
+                <p className="text-[14px] font-semibold text-primary">{currencyLabels[cur]}</p>
+                <Card className="divide-y divide-slate-100">
+                  {entries.map(([id, v]) => (
+                    <div key={id} className="flex items-center justify-between px-4 py-2.5 text-[13px]">
+                      <span className="truncate">{partyLabel(id, companions)}</span>
+                      <span className={v > 0 ? 'font-medium tabular-nums text-success' : 'font-medium tabular-nums text-danger'}>
+                        {v > 0 ? '該收' : '該付'} {formatSplitAmount(cur, Math.abs(v))}
+                      </span>
+                    </div>
+                  ))}
+                </Card>
+
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[12px] font-medium text-slate-500">建議還款</p>
+                  <Button size="sm" onClick={() => openSettlement({ currency: cur })}>記一筆還款</Button>
+                </div>
+                {transfers.length > 0 && (
+                  <Card className="divide-y divide-slate-100">
+                    {transfers.map((t) => (
+                      <div key={`${t.fromId}-${t.toId}`} className="flex items-center justify-between gap-2 px-4 py-2.5 text-[13px]">
+                        <span className="min-w-0 truncate">
+                          {partyLabel(t.fromId, companions)} → {partyLabel(t.toId, companions)}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <span className="font-semibold tabular-nums">{formatSplitAmount(cur, t.amount)}</span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openSettlement({ currency: cur, fromId: t.fromId, toId: t.toId, amount: t.amount })}
+                          >
+                            記一筆
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </Card>
+                )}
+
+                {tripSettlements.some((s) => s.currency === cur) && (
+                  <p className="text-[12px] font-medium text-slate-500">還款紀錄</p>
+                )}
+                {tripSettlements.filter((s) => s.currency === cur).map((s) => (
+                  <Card key={s.id} className="flex items-center gap-2 px-4 py-2.5 text-[13px]">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate">{partyLabel(s.fromId, companions)} → {partyLabel(s.toId, companions)}</p>
+                      <p className="text-[12px] text-slate-500 tabular-nums">{s.date}</p>
+                    </div>
+                    <span className="font-semibold tabular-nums">{formatSplitAmount(cur, s.amount)}</span>
+                    <Button variant="ghost" size="icon" className="text-danger" aria-label="刪除還款紀錄" onClick={() => deleteSettlement(s.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </Card>
+                ))}
+              </div>
+            );
+          })}
+        </TabsContent>
+      </Tabs>
+
+      <SplitExpenseDialog open={expenseOpen} onOpenChange={setExpenseOpen} expense={editing} />
+      <SettlementDialog open={settlementOpen} onOpenChange={setSettlementOpen} {...settlementDefaults} />
+    </div>
+  );
+}

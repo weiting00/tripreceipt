@@ -83,3 +83,45 @@ export interface Anomaly {
   label: string;
   detail: string;
 }
+
+// ── 分帳（獨立於收據／對帳，幣別分開結算）──
+export type SplitCurrency = 'JPY' | 'TWD';
+export type SplitMode = 'EQUAL' | 'EXACT' | 'PERCENT' | 'SHARES';
+/** 'me' 代表使用者自己；其餘為 Companion.id。 */
+export type SplitPartyId = string;
+
+export interface Companion {
+  id: string;
+  tripId: string;
+  name: string;
+  archived?: boolean;
+  createdAt: string;
+}
+
+export interface SplitExpense {
+  id: string;
+  tripId: string;
+  title: string;
+  currency: SplitCurrency;
+  /** 非負整數：JPY 圓 / TWD 元 */
+  amount: number;
+  paidBy: SplitPartyId;
+  splitMode: SplitMode;
+  participants: SplitPartyId[];
+  /** EXACT=整數最小單位、PERCENT=basis points(10000=100%)、SHARES=整數份；EQUAL 不用 */
+  weights?: Record<string, number>;
+  date: string | null;
+  sourceReceiptId?: string | null;
+  createdAt: string;
+}
+
+export interface SettlementRecord {
+  id: string;
+  tripId: string;
+  currency: SplitCurrency;
+  fromId: SplitPartyId;
+  toId: SplitPartyId;
+  amount: number;
+  date: string;
+  createdAt: string;
+}

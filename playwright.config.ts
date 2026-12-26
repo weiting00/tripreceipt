@@ -4,22 +4,23 @@ export default defineConfig({
   testDir: './e2e',
   webServer: [
     {
-      command: 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',
+      command: 'npm run dev -- --host 127.0.0.1 --port 5193 --strictPort',
       env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
-      url: 'http://127.0.0.1:5173',
-      reuseExistingServer: !process.env.CI,
+      url: 'http://127.0.0.1:5193',
+      reuseExistingServer: false,
       timeout: 60_000,
     },
     {
-      command: 'npm run dev -- --host 127.0.0.1 --port 5174 --strictPort',
-      url: 'http://127.0.0.1:5174',
-      reuseExistingServer: !process.env.CI,
+      command: 'npm run dev -- --host 127.0.0.1 --port 5194 --strictPort',
+      env: { VITE_SUPABASE_URL: 'https://example.supabase.co', VITE_SUPABASE_ANON_KEY: 'test-anon-key' },
+      url: 'http://127.0.0.1:5194',
+      reuseExistingServer: false,
       timeout: 60_000,
     },
   ],
   projects: [
-    { name: 'app', testMatch: ['a11y.spec.ts', 'tap-targets.spec.ts'], use: { baseURL: 'http://127.0.0.1:5173' } },
-    { name: 'login', testMatch: 'login-a11y.spec.ts', use: { baseURL: 'http://127.0.0.1:5174' } },
+    { name: 'app', testMatch: ['a11y.spec.ts', 'tap-targets.spec.ts'], use: { baseURL: 'http://127.0.0.1:5193' } },
+    { name: 'login', testMatch: 'login-a11y.spec.ts', use: { baseURL: 'http://127.0.0.1:5194' } },
   ],
   use: {
     channel: 'chrome',

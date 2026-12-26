@@ -30,3 +30,15 @@ export const TabsTrigger = React.forwardRef<
   />
 ));
 TabsTrigger.displayName = 'TabsTrigger';
+
+export const TabsContent = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Content
+    ref={ref}
+    className={cn('outline-none focus-visible:ring-2 focus-visible:ring-primary/40', className)}
+    {...props}
+  />
+));
+TabsContent.displayName = 'TabsContent';

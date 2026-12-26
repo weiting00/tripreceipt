@@ -1,10 +1,11 @@
 import { create } from 'zustand';
-import type { Card, PaymentType, ReceiptItem, Trip } from '@/types';
+import type { Card, Companion, PaymentType, ReceiptItem, SettlementRecord, SplitCurrency, SplitExpense, Trip } from '@/types';
+import { ME } from '@/logic/splitEngine';
 import { deleteImage } from '@/services/storageService';
 import type { PersistedState } from '@/services/storageService';
 import { cleanLast4, defaultCardName, findCardByIdentity, normalizeBrand } from '@/logic/cardGrouping';
 
-export type TabKey = 'receipts' | 'reconcile' | 'anomalies';
+export type TabKey = 'receipts' | 'reconcile' | 'anomalies' | 'split';
 
 function newReceiptId(): string {
   return `r-${typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -16,6 +17,9 @@ interface ReceiptState {
   trips: Trip[];
   cards: Card[];
   receipts: ReceiptItem[];
+  companions: Companion[];
+  splitExpenses: SplitExpense[];
+  settlements: SettlementRecord[];
   currentTripId: string;
   activeTab: TabKey;
   selectedCardId: string;
@@ -67,6 +71,17 @@ interface ReceiptState {
   deleteReceipt: (id: string) => void;
   clearDemoData: () => void;
   reviewReceipt: (id: string) => void;
+
+  addCompanion: (tripId: string, name: string) => void;
+  setCompanionArchived: (id: string, archived: boolean) => void;
+  deleteCompanion: (id: string) => void;
+  addSplitExpense: (expense: SplitExpense) => void;
+  updateSplitExpense: (id: string, patch: Partial<SplitExpense>) => void;
+  deleteSplitExpense: (id: string) => void;
+  addSettlement: (settlement: SettlementRecord) => void;
+  deleteSettlement: (id: string) => void;
+  /** 一鍵複製本旅程全部已掃描收據；依 sourceReceiptId 去重，回傳新增筆數。 */
+  copyReceiptsToSplits: (tripId: string) => number;
 }
 
 const defaultTripId = 'trip-1';
@@ -171,6 +186,9 @@ const defaultState = () => ({
   trips: defaultTrips,
   cards: defaultCards,
   receipts: [] as ReceiptItem[],
+  companions: [] as Companion[],
+  splitExpenses: [] as SplitExpense[],
+  settlements: [] as SettlementRecord[],
   currentTripId: defaultTripId,
   selectedCardId: '',
 });
@@ -179,6 +197,9 @@ export const useReceiptStore = create<ReceiptState>((set, get) => ({
   trips: defaultTrips,
   cards: defaultCards,
   receipts: [],
+  companions: [],
+  splitExpenses: [],
+  settlements: [],
   currentTripId: defaultTripId,
   activeTab: 'receipts',
   selectedCardId: '',
@@ -214,7 +235,13 @@ export const useReceiptStore = create<ReceiptState>((set, get) => ({
       const selectedCardId = cards.some((c) => c.id === persisted.selectedCardId)
         ? persisted.selectedCardId
         : cards[0]?.id ?? '';
-      set({ trips, cards, receipts, currentTripId, selectedCardId, newReceiptDraft: null, editingReceiptId: null, hydrated: true, demoMode: false });
+      set({
+        trips, cards, receipts,
+        companions: persisted.companions ?? [],
+        splitExpenses: persisted.splitExpenses ?? [],
+        settlements: persisted.settlements ?? [],
+        currentTripId, selectedCardId, newReceiptDraft: null, editingReceiptId: null, hydrated: true, demoMode: false,
+      });
     } else {
       set({ ...defaultState(), hydrated: true, demoMode: false });
     }
@@ -227,6 +254,9 @@ export const useReceiptStore = create<ReceiptState>((set, get) => ({
       trips: persisted.trips?.length ? persisted.trips : defaultTrips,
       cards,
       receipts,
+      companions: persisted.companions ?? [],
+      splitExpenses: persisted.splitExpenses ?? [],
+      settlements: persisted.settlements ?? [],
       currentTripId: persisted.currentTripId || (persisted.trips?.[0]?.id ?? defaultTripId),
       selectedCardId: persisted.selectedCardId || (cards[0]?.id ?? ''),
       newReceiptDraft: null,
@@ -331,6 +361,9 @@ export const useReceiptStore = create<ReceiptState>((set, get) => ({
     return {
       trips,
       receipts: s.receipts.filter((r) => r.tripId !== id),
+      companions: s.companions.filter((c) => c.tripId !== id),
+      splitExpenses: s.splitExpenses.filter((e) => e.tripId !== id),
+      settlements: s.settlements.filter((r) => r.tripId !== id),
       currentTripId: trips[0]?.id ?? '',
     };
   }),
@@ -407,4 +440,60 @@ export const useReceiptStore = create<ReceiptState>((set, get) => ({
         item.id === id ? { ...item, reviewed: true } : item,
       ),
     })),
+
+  addCompanion: (tripId, name) => set((s) => ({
+    companions: [...s.companions, {
+      id: `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      tripId,
+      name: name.trim(),
+      createdAt: new Date().toISOString(),
+    }],
+  })),
+  setCompanionArchived: (id, archived) => set((s) => ({
+    companions: s.companions.map((c) => c.id === id ? { ...c, archived } : c),
+  })),
+  deleteCompanion: (id) => set((s) => ({ companions: s.companions.filter((c) => c.id !== id) })),
+  addSplitExpense: (expense) => set((s) => ({ splitExpenses: [...s.splitExpenses, expense] })),
+  updateSplitExpense: (id, patch) => set((s) => ({
+    splitExpenses: s.splitExpenses.map((e) => e.id === id ? { ...e, ...patch } : e),
+  })),
+  deleteSplitExpense: (id) => set((s) => ({
+    splitExpenses: s.splitExpenses.filter((e) => e.id !== id),
+  })),
+  addSettlement: (settlement) => set((s) => ({ settlements: [...s.settlements, settlement] })),
+  deleteSettlement: (id) => set((s) => ({ settlements: s.settlements.filter((r) => r.id !== id) })),
+  copyReceiptsToSplits: (tripId) => {
+    const s = get();
+    const participants = [
+      ME,
+      ...s.companions.filter((c) => c.tripId === tripId && !c.archived).map((c) => c.id),
+    ];
+    const copied = new Set(
+      s.splitExpenses.filter((e) => e.sourceReceiptId).map((e) => e.sourceReceiptId),
+    );
+    const now = new Date().toISOString();
+    const additions: SplitExpense[] = [];
+    for (const r of s.receipts) {
+      if (r.tripId !== tripId || r.status === 'PENDING' || r.txType === 'REFUND') continue;
+      if (r.id && copied.has(r.id)) continue;
+      const currency: SplitCurrency = r.dccTwd !== null ? 'TWD' : 'JPY';
+      const amount = currency === 'TWD' ? r.dccTwd : r.totalJpy;
+      if (amount === null || !Number.isSafeInteger(amount) || amount <= 0) continue;
+      additions.push({
+        id: `split-${r.id}`,
+        tripId,
+        title: r.merchantZh || r.merchantRaw || '未命名',
+        currency,
+        amount,
+        paidBy: ME,
+        splitMode: 'EQUAL',
+        participants: [...participants],
+        date: r.date,
+        sourceReceiptId: r.id,
+        createdAt: now,
+      });
+    }
+    if (additions.length > 0) set({ splitExpenses: [...s.splitExpenses, ...additions] });
+    return additions.length;
+  },
 }));

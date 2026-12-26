@@ -10,14 +10,16 @@ const syncState = () => ({
   trips: useReceiptStore.getState().trips,
   cards: useReceiptStore.getState().cards,
   receipts: useReceiptStore.getState().receipts,
+  companions: useReceiptStore.getState().companions,
+  splitExpenses: useReceiptStore.getState().splitExpenses,
+  settlements: useReceiptStore.getState().settlements,
   currentTripId: useReceiptStore.getState().currentTripId,
   selectedCardId: useReceiptStore.getState().selectedCardId,
 });
 
 type SyncPayload = ReturnType<typeof syncState> & { updatedAt?: string };
 
-const fingerprint = (s: { trips: unknown; cards: unknown; receipts: unknown; currentTripId: unknown; selectedCardId: unknown }) =>
-  JSON.stringify({ trips: s.trips, cards: s.cards, receipts: s.receipts, currentTripId: s.currentTripId, selectedCardId: s.selectedCardId });
+const fingerprint = (s: ReturnType<typeof syncState>) => JSON.stringify(s);
 
 let syncReady = !isSyncConfigured();
 let lastPushedFingerprint = '';
@@ -26,11 +28,24 @@ let localUpdatedAt: string | undefined;
 function hasLocalData(state: ReturnType<typeof syncState>) {
   return state.receipts.length > 0
     || state.cards.length > 0
+    || state.companions.length > 0
+    || state.splitExpenses.length > 0
+    || state.settlements.length > 0
     || state.trips.some((t) => t.id !== 'trip-1' || t.name !== '我的旅程' || t.startDate || t.endDate || t.jpyToTwd !== null);
 }
 
-function hasContent(state: { receipts?: unknown[]; cards?: unknown[] }) {
-  return (state.receipts?.length ?? 0) > 0 || (state.cards?.length ?? 0) > 0;
+function hasContent(state: {
+  receipts?: unknown[];
+  cards?: unknown[];
+  companions?: unknown[];
+  splitExpenses?: unknown[];
+  settlements?: unknown[];
+}) {
+  return (state.receipts?.length ?? 0) > 0
+    || (state.cards?.length ?? 0) > 0
+    || (state.companions?.length ?? 0) > 0
+    || (state.splitExpenses?.length ?? 0) > 0
+    || (state.settlements?.length ?? 0) > 0;
 }
 
 function parseTime(v?: string) {
@@ -69,6 +84,9 @@ async function syncFromCloud() {
       trips: cloud.trips ?? [],
       cards: cloud.cards ?? [],
       receipts: cloud.receipts ?? [],
+      companions: cloud.companions ?? [],
+      splitExpenses: cloud.splitExpenses ?? [],
+      settlements: cloud.settlements ?? [],
       currentTripId: cloud.currentTripId ?? '',
       selectedCardId: cloud.selectedCardId ?? '',
       updatedAt: cloud.updatedAt,
@@ -148,6 +166,9 @@ useReceiptStore.subscribe((state) => {
       trips: state.trips,
       cards: state.cards,
       receipts: state.receipts,
+      companions: state.companions,
+      splitExpenses: state.splitExpenses,
+      settlements: state.settlements,
       currentTripId: state.currentTripId,
       selectedCardId: state.selectedCardId,
     };

@@ -4,5 +4,8 @@
   "對帳頁": ["aria-valid-attr-value"],
   "日期對話窗": [],
   "異常頁": [],
-  "新增明細編輯頁": ["aria-valid-attr-value"]
+  "新增明細編輯頁": ["aria-valid-attr-value"],
+  "分帳頁": [],
+  "新增分帳對話窗": ["aria-valid-attr-value"],
+  "旅伴對話窗": ["aria-valid-attr-value"]
 }

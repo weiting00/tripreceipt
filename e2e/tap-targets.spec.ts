@@ -51,3 +51,23 @@ test('新增明細編輯頁觸控區', async ({ page }) => {
   await page.getByRole('button', { name: '新增明細' }).click();
   await expectTapTargets(page, '新增明細編輯頁');
 });
+
+test('分帳頁觸控區', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '分帳' }).click();
+  await expectTapTargets(page, '分帳頁');
+});
+
+test('新增分帳對話窗觸控區', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '分帳' }).click();
+  await page.getByRole('button', { name: '新增分帳' }).click();
+  await expectTapTargets(page, '新增分帳對話窗');
+});
+
+test('旅伴對話窗觸控區', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '分帳' }).click();
+  await page.getByRole('button', { name: '旅伴' }).click();
+  await expectTapTargets(page, '旅伴對話窗');
+});

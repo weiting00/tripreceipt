@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCheck, ReceiptText } from 'lucide-react';
+import { AlertTriangle, CheckCheck, ReceiptText, Users } from 'lucide-react';
 import type { ReceiptItem } from '@/types';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { ReceiptEditor } from '@/components/ReceiptCard';
 import { ReceiptsPage } from '@/pages/ReceiptsPage';
 import { ReconcilePage } from '@/pages/ReconcilePage';
 import { AnomaliesPage } from '@/pages/AnomaliesPage';
+import { SplitPage } from '@/pages/SplitPage';
 import { ReviewPage } from '@/pages/ReviewPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { useReceiptStore, type TabKey } from '@/store/useReceiptStore';
@@ -25,6 +26,7 @@ const tabs: { key: TabKey; label: string; icon: typeof ReceiptText }[] = [
   { key: 'receipts', label: '收據', icon: ReceiptText },
   { key: 'reconcile', label: '對帳', icon: CheckCheck },
   { key: 'anomalies', label: '異常', icon: AlertTriangle },
+  { key: 'split', label: '分帳', icon: Users },
 ];
 
 export default function App() {
@@ -88,6 +90,7 @@ export default function App() {
         {activeTab === 'receipts' && <ReceiptsPage />}
         {activeTab === 'reconcile' && <ReconcilePage />}
         {activeTab === 'anomalies' && <AnomaliesPage />}
+        {activeTab === 'split' && <SplitPage />}
       </main>
 
       <GlobalEditor />
