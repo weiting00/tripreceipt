@@ -17,7 +17,7 @@ export function AccountChip() {
       <Button
         variant="ghost"
         size="sm"
-        className="ml-auto h-7 gap-1 px-2 text-[12px] text-slate-500"
+        className="ml-auto gap-1 px-2 text-[12px] text-slate-500"
         onClick={() => setActiveTab('receipts')}
       >
         <LogIn className="h-3 w-3" />登入 ID
@@ -31,7 +31,7 @@ export function AccountChip() {
       <Button
         variant="ghost"
         size="sm"
-        className="h-6 shrink-0 px-1 text-[12px] text-success underline"
+        className="shrink-0 px-1 text-[12px] text-success underline"
         onClick={() => { void signOut(); }}
       >
         登出

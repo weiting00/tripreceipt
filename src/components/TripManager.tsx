@@ -39,7 +39,7 @@ export function TripManager() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="管理旅程／新增旅程" className="h-8 w-8 shrink-0 text-slate-500">
+        <Button variant="ghost" size="icon" aria-label="管理旅程／新增旅程" className="shrink-0 text-slate-500">
           <Plus className="h-4 w-4" />
         </Button>
       </DialogTrigger>

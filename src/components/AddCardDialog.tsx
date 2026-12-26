@@ -58,7 +58,7 @@ export function AddCardDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {!hideTrigger && (
         <DialogTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="新增卡片分組" className="h-7 w-7 shrink-0">
+          <Button variant="ghost" size="icon" aria-label="新增卡片分組" className="shrink-0">
             <Plus className="h-4 w-4" />
           </Button>
         </DialogTrigger>

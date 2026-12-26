@@ -247,7 +247,7 @@ export function ReconcilePage() {
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <label className="block text-[12px] font-medium text-slate-600">帳單金額 (NT$)
                   <Input
-                    className="mt-1 h-10 bg-white text-sm font-semibold tabular-nums"
+                    className="mt-1 bg-white text-sm font-semibold tabular-nums"
                     inputMode="numeric"
                     value={statement || ''}
                     onChange={(e) => setStatementTwd(activeCardId, currentTripId, Number(e.target.value) || 0)}

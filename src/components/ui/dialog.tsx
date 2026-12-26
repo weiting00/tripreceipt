@@ -26,7 +26,7 @@ export const DialogContent = React.forwardRef<
       )}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-3 top-3 rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+      <DialogPrimitive.Close className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700">
         <X className="h-4 w-4" />
         <span className="sr-only">關閉</span>
       </DialogPrimitive.Close>

@@ -295,9 +295,9 @@ Component implementations live as individual HTML sticker sheet files in
 - [x] 其他頁 spacing/字級對齊（對帳/異常/逐筆比對/編輯頁）
 - [x] 登入改為獨立登入頁（Supabase 已設定但未登入時先顯示）
 - [x] 登入維持 Email 連結流程（目前 Supabase 內建信件範本不可編輯，不顯示驗證碼入口，避免誤導）
-- [x] 視覺／UX 檢查工具：`agent-browser`（A，只讀健檢）＋ `@axe-core/playwright`（D，長期 a11y 守門，`npm run test:e2e`）
+- [x] 視覺／UX 檢查工具：`agent-browser`（A，只讀健檢）＋ `@axe-core/playwright` + tap-target 檢查（D，長期守門，`npm run test:e2e`）
 - [x] 可讀性修正：最小字級調至 12px；warm neutral `slate-400/500` 與 `--muted-foreground` 對比收到 WCAG AA（6 頁 axe color-contrast = 0）
-- [ ] 觸控區 < 44px（旅程 selector / 管理旅程 / 日期 / 輸入框）— 待確認
+- [x] 觸控區修正：Button/Tabs/Input/Select/Dialog 關閉與 header 控制 ≥ 44×44px（Apple HIG 44pt；WCAG 2.2 AA 下限 24px），11 個 e2e 檢查全過
 - [ ] 重複 pattern 抽出（PageHeader/EmptyState/SummaryCard）— 元件重複 2-3 次再做
 - [ ] Storybook — 元件約 20+ 或多人協作時再做
 

@@ -70,7 +70,7 @@ export default function App() {
       <div className="flex items-center gap-1.5 border-b border-slate-200 bg-white px-3 py-1">
         <span className="shrink-0 text-[12px] text-slate-400">旅程</span>
         <Select value={currentTripId} onValueChange={setCurrentTrip}>
-          <SelectTrigger aria-label="選擇旅程" className="h-7 min-w-0 max-w-[72%] flex-1 rounded-full border-transparent bg-slate-50 px-2.5 text-[12px] font-medium text-slate-700 tabular-nums">
+          <SelectTrigger aria-label="選擇旅程" className="h-11 min-w-0 max-w-[72%] flex-1 rounded-full border-transparent bg-slate-50 px-2.5 text-[12px] font-medium text-slate-700 tabular-nums">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
