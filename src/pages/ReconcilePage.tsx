@@ -183,7 +183,7 @@ export function ReconcilePage() {
   };
 
   return (
-    <div className="space-y-3 px-4 py-4">
+    <div className="space-y-5 px-5 py-5">
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="text-[11px] text-slate-500">日期範圍</p>

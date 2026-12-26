@@ -28,11 +28,11 @@ export function AnomaliesPage() {
   const grouped = useMemo(() => groupByReceipt(anomalies, receipts), [anomalies, receipts]);
 
   return (
-    <div className="space-y-3 px-4 py-3">
+    <div className="space-y-5 px-5 py-5">
       <div className="flex items-center gap-2">
         <AlertTriangle className="h-5 w-5 text-warn" />
-        <h1 className="text-lg font-bold">異常</h1>
-        <span className="ml-auto text-[11px] text-slate-400 tabular-nums">{grouped.length} 筆</span>
+        <h1 className="font-display text-[24px] font-semibold leading-8">異常</h1>
+        <span className="ml-auto text-[12px] text-slate-500 tabular-nums">{grouped.length} 筆</span>
       </div>
 
 

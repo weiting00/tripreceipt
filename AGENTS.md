@@ -13,3 +13,8 @@
 
 ## 變更控管
 - 未經使用者明確要求，不可更改既有樣式、排版或功能；只處理被要求的行為與必要修正。
+
+## 設計系統
+- 先用現有 `src/components/ui/*`（shadcn/Radix）元件；不要自己發明新的 UI primitive 或一次性按鈕/輸入框/彈窗。
+- 新功能優先沿用既有 token（`src/index.css`、`tailwind.config.js`）與現有 pattern；不要新增硬編碼顏色/圓角/字級。
+- 真的需要新元件時，放在 `src/components/ui/*` 或明確命名的共用元件，並更新 `design.md` 的 Working Notes。

@@ -287,15 +287,26 @@ Component implementations live as individual HTML sticker sheet files in
 
 這份文件是視覺方向參考；實作以現有專案的 **Tailwind + shadcn/Radix** 為準，不另造 UI primitive。
 
-### 目前已做
-- CSS variables token：`src/index.css`
-- Tailwind token 對接：`tailwind.config.js`
-- shadcn 元件沿用：`src/components/ui/*`
+### 目前進度（做到哪裡就更新這裡）
+- [x] Token 基礎：`src/index.css` CSS variables + `tailwind.config.js` 對接（含暖色 slate、sensaicha primary、語意色、圓角、字體、soft shadow）
+- [x] shadcn 元件沿用：`src/components/ui/*`（Button/Card/Badge/Input/Tabs/Dialog/Select/Switch）
+- [x] 主要硬編碼狀態色已收回 semantic token（success/warn/danger）
+- [x] 收據頁 spacing/字級已先對齊（page `px-5 py-5`、section gap、card `p-4`）
+- [x] 其他頁 spacing/字級對齊（對帳/異常/逐筆比對/編輯頁）
+- [ ] 重複 pattern 抽出（PageHeader/EmptyState/SummaryCard）— 元件重複 2-3 次再做
+- [ ] Storybook — 元件約 20+ 或多人協作時再做
 
 ### 下一步規則（什麼時候做什麼）
 - **現在**：新功能一律使用既有 token + `src/components/ui/*`，不要新增硬編碼顏色/圓角/字級。
 - **有零散硬編碼顏色時**：優先收回 semantic token（primary/success/warn/danger/muted）。
-- **頁面開始不一致時**：先統一 spacing/字級規則（頁邊距 20px、區塊 20/24px、卡片 16px），一次只改一頁。
+- **頁面開始不一致時**：先統一 spacing/字級規則（頁邊距 20px、區塊 20/24px、卡片 16px）。
 - **元件重複 2-3 次時**：抽成 pattern/component（例如 PageHeader、EmptyState、SummaryCard），不要太早抽象。
 - **元件變多（約 20+）或多人協作時**：再考慮 Storybook；目前規模不需要。
 - **加新設計風格前**：先確認是否改 token 即可；不要直接改頁面邏輯。
+
+### 避免 AI 自己發明元件（重要）
+- 先找 `src/components/ui/*` 有沒有現成元件；有就直接用，不要新造。
+- 需要新 UI 時，優先用 shadcn/Radix 同風格新增到 `src/components/ui/*`，不要在頁面裡寫一次性客製元件。
+- 不能因為「比較快」就跳過設計系統自己寫 `div` + 一堆 class 當按鈕/輸入框/彈窗。
+- 新增元件前先檢查 design.md / 現有頁面是否已有同樣 pattern；有就沿用。
+- 若真的需要新元件，補在 `src/components/ui/*` 或明確命名的共用元件，並在這份 notes 更新。
