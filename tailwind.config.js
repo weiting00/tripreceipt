@@ -4,22 +4,35 @@ export default {
   theme: {
     extend: {
       colors: {
+        background: 'var(--background)',
+        foreground: 'var(--foreground)',
+        card: {
+          DEFAULT: 'var(--card)',
+          foreground: 'var(--card-foreground)',
+        },
+        muted: {
+          DEFAULT: 'var(--muted)',
+          foreground: 'var(--muted-foreground)',
+        },
+        border: 'var(--border)',
+        input: 'var(--input)',
+        ring: 'var(--ring)',
         // design.md: 千梅記帳（Senbai Ledger）語意色
         primary: {
-          DEFAULT: '#21261E', // sensaicha / primary-container
-          foreground: '#FFFFFF',
+          DEFAULT: 'var(--primary)', // sensaicha
+          foreground: 'var(--primary-foreground)',
         },
         success: {
-          DEFAULT: '#006D39',
-          soft: '#EAF5EE',
+          DEFAULT: 'var(--success)',
+          soft: 'var(--success-soft)',
         },
         warn: {
-          DEFAULT: '#835400',
-          soft: '#FFF6E8',
+          DEFAULT: 'var(--warn)',
+          soft: 'var(--warn-soft)',
         },
         danger: {
-          DEFAULT: '#BA1A1A',
-          soft: '#FFF0EE',
+          DEFAULT: 'var(--danger)',
+          soft: 'var(--danger-soft)',
         },
         // design.md core accents
         sensaicha: '#21261E',
@@ -51,6 +64,9 @@ export default {
         md: '12px',
         lg: '16px',
         xl: '24px',
+      },
+      borderColor: {
+        DEFAULT: 'var(--border)',
       },
       boxShadow: {
         soft: '0 1px 2px rgba(33, 38, 30, 0.04), 0 4px 12px rgba(33, 38, 30, 0.03)',

@@ -3,9 +3,43 @@
 @tailwind utilities;
 
 :root {
+  /* design.md: 千梅記帳（Senbai Ledger）light tokens */
+  --background: #FAFAF2;
+  --foreground: #1B1C17;
+  --surface: #FAFAF2;
+  --surface-low: #F5F4EC;
+  --surface-high: #E9E8E1;
+  --card: #FFFFFF;
+  --card-foreground: #1B1C17;
+  --primary: #21261E;
+  --primary-foreground: #FFFFFF;
+  --muted: #F5F4EC;
+  --muted-foreground: #757871;
+  --border: #E9E8E1;
+  --border-strong: #C5C7BF;
+  --input: #E9E8E1;
+  --ring: #21261E;
+  --success: #006D39;
+  --success-soft: #EAF5EE;
+  --warn: #835400;
+  --warn-soft: #FFF6E8;
+  --danger: #BA1A1A;
+  --danger-soft: #FFF0EE;
+  --radius: 10px;
+
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
 }
 
 html, body, #root {
