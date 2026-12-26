@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleParseReceipt } from './parseReceiptCore';
+// Vercel ESM runtime 需要明確副檔名，否則會 ERR_MODULE_NOT_FOUND。
+import { handleParseReceipt } from './parseReceiptCore.js';
 
 const env = () => ({
   GEMINI_API_KEY: process.env.GEMINI_API_KEY,
