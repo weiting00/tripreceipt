@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Cloud, Loader2, Plus, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { ReceiptCard } from '@/components/ReceiptCard';
 import { useReceiptStore } from '@/store/useReceiptStore';
 import { sortByDateTime } from '@/logic/calcEngine';
-import { isSyncConfigured, signInWithEmail, verifyOtp } from '@/services/syncService';
+import { isSyncConfigured } from '@/services/syncService';
 import { useAuthState } from '@/hooks/useAuthState';
 import { useReceiptUpload } from '@/hooks/useReceiptUpload';
 
@@ -19,16 +18,7 @@ export function ReceiptsPage() {
   const list = sortByDateTime(receipts.filter((r) => r.tripId === currentTripId));
   const photoRef = useRef<HTMLInputElement>(null);
   const { uploading, error, setError, handleFiles } = useReceiptUpload();
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [codeSent, setCodeSent] = useState(false);
-  const [authBusy, setAuthBusy] = useState(false);
   const { authed } = useAuthState();
-
-  // 登入成功後，之前的驗證/辨識錯誤就不再是當前問題，清掉避免留著誤導。
-  useEffect(() => {
-    if (authed) setError('');
-  }, [authed]);
 
   const syncConfigured = isSyncConfigured();
   const syncOn = syncConfigured && authed;
@@ -78,60 +68,6 @@ export function ReceiptsPage() {
           <p className="mt-1 text-[11px] leading-5 text-slate-500">
             還沒設定雲端，資料目前只在這台裝置。設定後用同一個 Email 登入，不同裝置也能看到同一份資料。
           </p>
-        </Card>
-      )}
-      {syncConfigured && !authed && (
-        <Card className="p-4">
-          <p className="text-[13px] font-medium">登入後開始雲端同步</p>
-          <p className="mt-1 text-[11px] leading-5 text-slate-500">
-            輸入 Email 收登入連結或驗證碼。同一個 Email 在不同裝置登入，就是同一份資料。
-          </p>
-          <div className="mt-3 space-y-2">
-            <Input
-              type="email"
-              placeholder="你的 Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            {codeSent && (
-              <Input
-                inputMode="numeric"
-                placeholder="輸入 Email 裡的 6 位數驗證碼（選填）"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-              />
-            )}
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                className="flex-1"
-                disabled={authBusy || !email}
-                onClick={async () => {
-                  setAuthBusy(true); setError('');
-                  const res = await signInWithEmail(email.trim());
-                  setAuthBusy(false);
-                  if (res.error) setError(res.error); else setCodeSent(true);
-                }}
-              >
-                {codeSent ? '重寄' : '寄登入連結'}
-              </Button>
-              {codeSent && (
-                <Button
-                  className="flex-1"
-                  disabled={authBusy || !email || !code}
-                  onClick={async () => {
-                    setAuthBusy(true); setError('');
-                    const res = await verifyOtp(email.trim(), code.trim());
-                    setAuthBusy(false);
-                    if (res.error) setError(res.error);
-                  }}
-                >
-                  用驗證碼登入
-                </Button>
-              )}
-            </div>
-            {codeSent && <p className="text-[10px] text-slate-500">請到 Email 點登入連結；若信裡有 6 位數驗證碼，也可以貼在這裡登入。</p>}
-          </div>
         </Card>
       )}
       {error && (

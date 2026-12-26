@@ -9,6 +9,7 @@ import { ReceiptsPage } from '@/pages/ReceiptsPage';
 import { ReconcilePage } from '@/pages/ReconcilePage';
 import { AnomaliesPage } from '@/pages/AnomaliesPage';
 import { ReviewPage } from '@/pages/ReviewPage';
+import { LoginPage } from '@/pages/LoginPage';
 import { useReceiptStore, type TabKey } from '@/store/useReceiptStore';
 import { TripManager } from '@/components/TripManager';
 import { AccountChip } from '@/components/AccountChip';
@@ -18,6 +19,7 @@ import { loadImage, saveImage } from '@/services/storageService';
 import { prepareImage } from '@/services/imageService';
 import { uploadImageIfNeeded } from '@/services/syncService';
 import { applyDraft, getProvider } from '@/services/aiService';
+import { useAuthState } from '@/hooks/useAuthState';
 
 const tabs: { key: TabKey; label: string; icon: typeof ReceiptText }[] = [
   { key: 'receipts', label: '收據', icon: ReceiptText },
@@ -27,6 +29,7 @@ const tabs: { key: TabKey; label: string; icon: typeof ReceiptText }[] = [
 
 export default function App() {
   useVisualViewport();
+  const { configured, authed } = useAuthState();
   const activeTab = useReceiptStore((s) => s.activeTab);
   const setActiveTab = useReceiptStore((s) => s.setActiveTab);
   const receipts = useReceiptStore((s) => s.receipts);
@@ -43,6 +46,10 @@ export default function App() {
     const timer = window.setTimeout(() => markRecent(null), 8000);
     return () => window.clearTimeout(timer);
   }, [highlightReceiptId, markRecent]);
+
+  if (configured && !authed) {
+    return <LoginPage />;
+  }
 
   if (reviewMode) {
     return (

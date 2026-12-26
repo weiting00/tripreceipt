@@ -293,6 +293,7 @@ Component implementations live as individual HTML sticker sheet files in
 - [x] 主要硬編碼狀態色已收回 semantic token（success/warn/danger）
 - [x] 收據頁 spacing/字級已先對齊（page `px-5 py-5`、section gap、card `p-4`）
 - [x] 其他頁 spacing/字級對齊（對帳/異常/逐筆比對/編輯頁）
+- [x] 登入改為獨立登入頁（Supabase 已設定但未登入時先顯示）
 - [ ] 重複 pattern 抽出（PageHeader/EmptyState/SummaryCard）— 元件重複 2-3 次再做
 - [ ] Storybook — 元件約 20+ 或多人協作時再做
 
