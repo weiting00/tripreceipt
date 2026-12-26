@@ -53,7 +53,6 @@ export function SplitPage() {
   const [settlementDefaults, setSettlementDefaults] = useState<SettlementDefaults>({ currency: 'JPY' });
   const photoRef = useRef<HTMLInputElement>(null);
   const { uploading, error, setError, handleFiles } = useReceiptUpload();
-  const hasCompanion = companions.some((c) => c.tripId === currentTripId && !c.archived);
 
   const tripExpenses = useMemo(
     () => splitExpenses
@@ -76,16 +75,8 @@ export function SplitPage() {
     .map((cur) => ({ cur, v: balances[cur][ME] ?? 0 }))
     .filter((x) => x.v !== 0);
 
-  const openNew = () => {
-    if (!hasCompanion) { setCompanionOpen(true); return; }
-    setEditing(null);
-    setSourceReceipt(null);
-    setExpenseOpen(true);
-  };
-  const openPick = () => {
-    if (!hasCompanion) { setCompanionOpen(true); return; }
-    photoRef.current?.click();
-  };
+  const openNew = () => { setEditing(null); setSourceReceipt(null); setExpenseOpen(true); };
+  const openPick = () => { photoRef.current?.click(); };
   const openEdit = (e: SplitExpense) => { setEditing(e); setSourceReceipt(null); setExpenseOpen(true); };
   const openSettlement = (defaults: SettlementDefaults) => {
     setSettlementDefaults(defaults);
@@ -237,6 +228,7 @@ export function SplitPage() {
         onOpenChange={(v) => { setExpenseOpen(v); if (!v) setSourceReceipt(null); }}
         expense={editing}
         sourceReceipt={sourceReceipt}
+        onNeedCompanion={() => setCompanionOpen(true)}
       />
       <SettlementDialog open={settlementOpen} onOpenChange={setSettlementOpen} {...settlementDefaults} />
     </div>

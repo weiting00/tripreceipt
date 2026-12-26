@@ -1,12 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-async function addCompanion(page: Page) {
-  await page.getByRole('button', { name: '旅伴' }).click();
-  await page.getByPlaceholder('名字').fill('小明');
-  await page.getByRole('dialog').getByRole('button', { name: '新增旅伴' }).click();
-  await page.getByRole('button', { name: '關閉' }).click();
-}
-
 async function expectTapTargets(page: Page, label: string) {
   const small = await page.evaluate(() => {
     const selector = 'button, input, select, textarea, [role="button"], [role="tab"], [role="combobox"]';
@@ -68,7 +61,6 @@ test('分帳頁觸控區', async ({ page }) => {
 test('新增分帳對話窗觸控區', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '分帳' }).click();
-  await addCompanion(page);
   await page.getByRole('button', { name: '新增分帳' }).click();
   await expectTapTargets(page, '新增分帳對話窗');
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ interface Props {
   onOpenChange: (v: boolean) => void;
   expense: SplitExpense | null;
   sourceReceipt?: ReceiptItem | null;
+  onNeedCompanion?: () => void;
 }
 
 const modeLabels: Record<SplitMode, string> = {
@@ -33,7 +34,7 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt }: Props) {
+export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt, onNeedCompanion }: Props) {
   const currentTripId = useReceiptStore((s) => s.currentTripId);
   const trips = useReceiptStore((s) => s.trips);
   const companions = useReceiptStore((s) => s.companions);
@@ -53,9 +54,12 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt 
   const [weightStr, setWeightStr] = useState<Record<string, string>>({});
   const [date, setDate] = useState(today());
   const [error, setError] = useState('');
+  const [awaitingCompanion, setAwaitingCompanion] = useState(false);
+  const paidByRef = useRef<HTMLButtonElement>(null);
 
   const trip = trips.find((t) => t.id === currentTripId);
   const tripCompanions = companions.filter((c) => c.tripId === currentTripId);
+  const activeCompanionIds = tripCompanions.filter((c) => !c.archived).map((c) => c.id);
   const parties = [ME, ...tripCompanions.map((c) => c.id)];
   const linkedReceipt = (expense?.sourceReceiptId ?? sourceReceipt?.id)
     ? receipts.find((r) => r.id === (expense?.sourceReceiptId ?? sourceReceipt?.id))
@@ -90,7 +94,7 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt 
       setBaseJpy(sourceReceipt.totalJpy !== null ? String(sourceReceipt.totalJpy) : '');
       setPaidBy(ME);
       setSplitMode('EQUAL');
-      setParticipants([ME, ...tripCompanions.filter((c) => !c.archived).map((c) => c.id)]);
+      setParticipants([ME, ...activeCompanionIds]);
       setWeightStr({});
       setDate(sourceReceipt.date ?? today());
     } else {
@@ -100,11 +104,21 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt 
       setBaseJpy('');
       setPaidBy(ME);
       setSplitMode('EQUAL');
-      setParticipants([ME, ...tripCompanions.filter((c) => !c.archived).map((c) => c.id)]);
+      setParticipants([ME, ...activeCompanionIds]);
       setWeightStr({});
       setDate(today());
     }
+    requestAnimationFrame(() => paidByRef.current?.focus());
   }, [open, expense?.id, sourceReceipt?.id]);
+
+  // 加完旅伴回到同一對話窗：補進參與分攤，保留已預填欄位與已選的「誰付的」。
+  const activeCompanionsKey = activeCompanionIds.join(',');
+  useEffect(() => {
+    if (!awaitingCompanion || !activeCompanionsKey) return;
+    const ids = activeCompanionsKey.split(',');
+    setParticipants((prev) => [...new Set([...prev, ...ids])]);
+    setAwaitingCompanion(false);
+  }, [awaitingCompanion, activeCompanionsKey]);
 
   const convertToTwd = (jpyText: string): string => {
     const jpy = Number(jpyText);
@@ -153,6 +167,12 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt 
       if (splitMode === 'PERCENT' && sum !== 10000) { setError('百分比加總須為 100'); return; }
       if (splitMode === 'SHARES' && sum <= 0) { setError('份數總和須大於 0'); return; }
       weights = w;
+    }
+
+    if (activeCompanionIds.length === 0) {
+      setAwaitingCompanion(true);
+      onNeedCompanion?.();
+      return;
     }
 
     const sourceReceiptId = expense?.sourceReceiptId ?? sourceReceipt?.id ?? null;
@@ -218,7 +238,7 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt 
           <div className="grid grid-cols-2 gap-3">
             <label className="block text-[12px] font-medium text-slate-500">誰付的
               <Select value={paidBy} onValueChange={setPaidBy}>
-                <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                <SelectTrigger ref={paidByRef} className="mt-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {parties.map((id) => <SelectItem key={id} value={id}>{partyLabel(id, companions)}</SelectItem>)}
                 </SelectContent>

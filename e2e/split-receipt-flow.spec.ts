@@ -29,6 +29,35 @@ async function addCompanion(page: Page) {
   await page.getByRole('button', { name: '關閉' }).click();
 }
 
+test('沒旅伴時先拍、focus 誰付的，按儲存才引導加旅伴並補進參與分攤', async ({ page }) => {
+  await page.route('**/api/parse-receipt', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(draft('拉麵店', 1200)),
+    });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: '分帳' }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: 'ramen.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByRole('heading', { name: '新增分帳' })).toBeVisible();
+  await expect(page.locator('label', { hasText: '誰付的' }).getByRole('combobox')).toBeFocused();
+
+  await page.getByRole('dialog').getByRole('button', { name: '新增分帳' }).click();
+  await expect(page.getByRole('heading', { name: '旅伴' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '刪除 拉麵店' })).toHaveCount(0);
+
+  await page.getByPlaceholder('名字').fill('小明');
+  await page.getByRole('dialog').getByRole('button', { name: '新增旅伴' }).click();
+  await page.getByRole('button', { name: '關閉' }).last().click();
+
+  await expect(page.getByPlaceholder('例如 拉麵')).toHaveValue('拉麵店');
+  await expect(page.getByRole('button', { name: '小明', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('dialog').getByRole('button', { name: '新增分帳' }).click();
+  await expect(page.getByRole('button', { name: '刪除 拉麵店' })).toBeVisible();
+});
+
 test('分帳頁拍收據：誰付的決定是否進個人對帳，刪除分帳不刪收據', async ({ page }) => {
   let calls = 0;
   await page.route('**/api/parse-receipt', async (route) => {
