@@ -1,0 +1,8 @@
+{
+  "登入頁": [],
+  "收據頁": ["color-contrast"],
+  "對帳頁": ["aria-valid-attr-value", "color-contrast"],
+  "日期對話窗": ["color-contrast"],
+  "異常頁": ["color-contrast"],
+  "新增明細編輯頁": ["aria-valid-attr-value", "color-contrast"]
+}
