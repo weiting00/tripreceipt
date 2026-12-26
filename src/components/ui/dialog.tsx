@@ -21,7 +21,7 @@ export const DialogContent = React.forwardRef<
         props.onOpenAutoFocus?.(e);
       }}
       className={cn(
-        'dialog-content z-50 rounded-xl bg-white p-5 shadow-xl',
+        'dialog-content z-50 rounded-2xl bg-white p-5 shadow-xl',
         className,
       )}
     >

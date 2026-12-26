@@ -45,20 +45,21 @@ export function LoginPage() {
           </label>
 
           {codeSent && (
-            <label className="block text-[12px] font-medium text-slate-600">驗證碼（選填）
+            <label className="block text-[12px] font-medium text-slate-600">驗證碼
               <Input
                 className="mt-1"
                 inputMode="numeric"
                 placeholder="輸入 6 位數驗證碼"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
+                autoComplete="one-time-code"
               />
             </label>
           )}
 
           <div className="flex gap-2">
             <Button
-              variant="outline"
+              variant={codeSent ? 'outline' : 'default'}
               className="flex-1"
               disabled={busy || !email}
               onClick={async () => {
@@ -68,7 +69,7 @@ export function LoginPage() {
                 if (res.error) setError(res.error); else setCodeSent(true);
               }}
             >
-              {codeSent ? '重寄登入連結' : '寄登入連結'}
+              {codeSent ? '重寄驗證碼' : '寄驗證碼'}
             </Button>
             {codeSent && (
               <Button
@@ -81,12 +82,12 @@ export function LoginPage() {
                   if (res.error) setError(res.error);
                 }}
               >
-                用驗證碼登入
+                登入
               </Button>
             )}
           </div>
 
-          {codeSent && <p className="text-[11px] leading-5 text-slate-500">請到 Email 點登入連結；若信裡有 6 位數驗證碼，也可以貼在這裡登入。</p>}
+          {codeSent && <p className="text-[11px] leading-5 text-slate-500">請到 Email 收 6 位數驗證碼，輸入後登入。</p>}
           {error && <p className="rounded-lg bg-danger-soft px-3 py-2 text-[12px] text-danger">{error}</p>}
         </div>
       </Card>
