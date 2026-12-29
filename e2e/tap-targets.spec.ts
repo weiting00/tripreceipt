@@ -71,3 +71,10 @@ test('旅伴對話窗觸控區', async ({ page }) => {
   await page.getByRole('button', { name: '旅伴' }).click();
   await expectTapTargets(page, '旅伴對話窗');
 });
+
+test('導入收據對話窗觸控區', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '分帳' }).click();
+  await page.getByRole('button', { name: '導入收據' }).click();
+  await expectTapTargets(page, '導入收據對話窗');
+});

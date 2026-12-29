@@ -66,3 +66,11 @@ test('旅伴對話窗', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '旅伴' })).toBeVisible();
   await checkA11y(page, '旅伴對話窗');
 });
+
+test('導入收據對話窗', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '分帳' }).click();
+  await page.getByRole('button', { name: '導入收據' }).click();
+  await expect(page.getByRole('heading', { name: '導入收據' })).toBeVisible();
+  await checkA11y(page, '導入收據對話窗');
+});

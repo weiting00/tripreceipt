@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
-import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ImagePlus, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CompanionDialog } from '@/components/CompanionDialog';
+import { ImportReceiptDialog } from '@/components/ImportReceiptDialog';
 import { SettlementDialog } from '@/components/SettlementDialog';
 import { SplitExpenseDialog } from '@/components/SplitExpenseDialog';
 import {
@@ -46,6 +47,7 @@ export function SplitPage() {
   const deleteSettlement = useReceiptStore((s) => s.deleteSettlement);
 
   const [expenseOpen, setExpenseOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editing, setEditing] = useState<SplitExpense | null>(null);
   const [sourceReceipt, setSourceReceipt] = useState<ReceiptItem | null>(null);
   const [companionOpen, setCompanionOpen] = useState(false);
@@ -185,9 +187,12 @@ export function SplitPage() {
             });
           }}
         />
-        <Card className="p-4">
+        <Card className="space-y-2 p-4">
           <Button className="h-12 w-full text-[15px]" onClick={openPick}>
             <Plus className="h-5 w-5" />拍收據
+          </Button>
+          <Button variant="outline" className="h-12 w-full text-[15px]" onClick={() => setImportOpen(true)}>
+            <ImagePlus className="h-5 w-5" />導入收據
           </Button>
         </Card>
         {uploading > 0 && (
@@ -223,6 +228,11 @@ export function SplitPage() {
       </div>
 
       <CompanionDialog open={companionOpen} onOpenChange={setCompanionOpen} />
+      <ImportReceiptDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onSelect={(r) => { setEditing(null); setSourceReceipt(r); setExpenseOpen(true); }}
+      />
       <SplitExpenseDialog
         open={expenseOpen}
         onOpenChange={(v) => { setExpenseOpen(v); if (!v) setSourceReceipt(null); }}

@@ -58,6 +58,48 @@ test('沒旅伴時先拍、focus 誰付的，按儲存才引導加旅伴並補�
   await expect(page.getByRole('button', { name: '刪除 拉麵店' })).toBeVisible();
 });
 
+test('分帳頁導入既有收據：不重打 AI，旅伴付就從對帳消失，已導入不再列出', async ({ page }) => {
+  let calls = 0;
+  await page.route('**/api/parse-receipt', async (route) => {
+    calls += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(draft('拉麵店', 1200)),
+    });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: '分帳' }).click();
+  await addCompanion(page);
+  await page.getByRole('button', { name: '收據', exact: true }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: 'ramen.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByText('拉麵店')).toBeVisible();
+  await page.getByRole('button', { name: '對帳' }).click();
+  await expect(page.getByText('拉麵店')).toBeVisible();
+
+  await page.getByRole('button', { name: '分帳' }).click();
+  await page.getByRole('button', { name: '導入收據' }).click();
+  await expect(page.getByRole('heading', { name: '導入收據' })).toBeVisible();
+  await page.getByRole('button', { name: '導入 拉麵店' }).click();
+  await expect(page.getByRole('heading', { name: '新增分帳' })).toBeVisible();
+  await expect(page.getByPlaceholder('例如 拉麵')).toHaveValue('拉麵店');
+  await expect(page.getByPlaceholder('整數圓')).toHaveValue('1200');
+  await expect(page.locator('label', { hasText: '誰付的' }).getByRole('combobox')).toBeFocused();
+  await page.locator('label', { hasText: '誰付的' }).getByRole('combobox').click();
+  await page.getByRole('option', { name: '小明' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '新增分帳' }).click();
+
+  await expect(page.getByRole('button', { name: '刪除 拉麵店' })).toBeVisible();
+  expect(calls).toBe(1);
+  await page.getByRole('button', { name: '對帳' }).click();
+  await expect(page.getByText('拉麵店')).toHaveCount(0);
+
+  await page.getByRole('button', { name: '分帳' }).click();
+  await page.getByRole('button', { name: '導入收據' }).click();
+  await expect(page.getByText('沒有可導入的收據')).toBeVisible();
+});
+
 test('分帳頁拍收據：誰付的決定是否進個人對帳，刪除分帳不刪收據', async ({ page }) => {
   let calls = 0;
   await page.route('**/api/parse-receipt', async (route) => {
