@@ -147,16 +147,6 @@ export default {
         'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px' }],
         'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px' }],
       },
-      // design.md: Shapes
-      borderRadius: {
-        sm: '6px',
-        DEFAULT: '10px',
-        md: '12px',
-        lg: '16px',
-        xl: '24px',
-        '2xl': '24px',
-        full: '9999px',
-      },
       // design.md: Motion & Micro-interaction
       transitionDuration: {
         'state-change': '120ms',
