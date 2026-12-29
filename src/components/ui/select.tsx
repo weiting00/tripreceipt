@@ -13,7 +13,7 @@ export const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      'flex h-11 w-full min-w-0 items-center justify-between gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50 data-[placeholder]:text-slate-400',
+      'flex h-11 w-full min-w-0 items-center justify-between gap-1 rounded-lg border border-surface-container bg-surface-container-lowest px-2.5 py-1.5 text-[13px] text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50 data-[placeholder]:text-slate-400',
       className,
     )}
     {...props}
@@ -35,7 +35,7 @@ export const SelectContent = React.forwardRef<
       ref={ref}
       position={position}
       className={cn(
-        'z-[70] max-h-72 min-w-[9rem] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg',
+        'z-[70] max-h-72 min-w-[9rem] overflow-hidden rounded-lg border border-surface-container bg-surface-container-lowest shadow-lg',
         position === 'popper' && 'data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1',
         className,
       )}
@@ -60,7 +60,7 @@ export const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex h-11 cursor-pointer select-none items-center rounded-md pl-2.5 pr-8 text-[13px] text-slate-800 outline-none focus:bg-slate-100 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+      'relative flex h-11 cursor-pointer select-none items-center rounded-md pl-2.5 pr-8 text-[13px] text-on-surface outline-none focus:bg-surface-container-low data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className,
     )}
     {...props}

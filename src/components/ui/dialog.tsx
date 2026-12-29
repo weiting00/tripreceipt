@@ -12,7 +12,7 @@ export const DialogContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, ...props }, ref) => (
   <DialogPrimitive.Portal>
-    <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
+    <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-scrim/50" />
     <DialogPrimitive.Content
       ref={ref}
       {...props}
@@ -21,12 +21,12 @@ export const DialogContent = React.forwardRef<
         props.onOpenAutoFocus?.(e);
       }}
       className={cn(
-        'dialog-content z-50 rounded-2xl bg-white p-5 shadow-xl',
+        'dialog-content z-50 rounded-2xl bg-surface-container-lowest p-5 shadow-xl',
         className,
       )}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+      <DialogPrimitive.Close className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-md text-slate-400 hover:bg-surface-container hover:text-on-surface">
         <X className="h-4 w-4" />
         <span className="sr-only">關閉</span>
       </DialogPrimitive.Close>
@@ -47,6 +47,6 @@ export const DialogDescription = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Description>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
 >(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description ref={ref} className={cn('text-sm text-slate-500', className)} {...props} />
+  <DialogPrimitive.Description ref={ref} className={cn('text-sm text-on-surface-variant', className)} {...props} />
 ));
 DialogDescription.displayName = 'DialogDescription';

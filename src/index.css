@@ -3,33 +3,265 @@
 @tailwind utilities;
 
 :root {
-  /* design.md: 千梅記帳（Senbai Ledger）light tokens */
-  --background: #FAFAF2;
-  --foreground: #1B1C17;
-  --surface: #FAFAF2;
-  --surface-low: #F5F4EC;
-  --surface-high: #E9E8E1;
-  --card: #FFFFFF;
-  --card-foreground: #1B1C17;
-  --primary: #21261E;
-  --primary-foreground: #FFFFFF;
-  --muted: #F5F4EC;
-  --muted-foreground: #555852;
-  --border: #E9E8E1;
-  --border-strong: #C5C7BF;
-  --input: #E9E8E1;
-  --ring: #21261E;
-  --success: #006D39;
-  --success-soft: #EAF5EE;
-  --warn: #835400;
-  --warn-soft: #FFF6E8;
-  --danger: #BA1A1A;
-  --danger-soft: #FFF0EE;
+  /* design.md: 千梅記帳（Senbai Ledger）Color Primitives */
+  /* Deep Slate Olive（千歳茶 1-10 階） */
+  --primitives-deep-slate-olive-1: #E8E9E7;
+  --primitives-deep-slate-olive-2: #C7CBC6;
+  --primitives-deep-slate-olive-3: #9BA29A;
+  --primitives-deep-slate-olive-4: #6D776A;
+  --primitives-deep-slate-olive-5: #414E3D;
+  --primitives-deep-slate-olive-6: #172713;
+  --primitives-deep-slate-olive-7: #142110;
+  --primitives-deep-slate-olive-8: #101C0D;
+  --primitives-deep-slate-olive-9: #0D160B;
+  --primitives-deep-slate-olive-10: #0A1209;
+  /* Light Brown Drab（梅鼠 1-10 階） */
+  --primitives-light-brown-drab-1: #F7F3F5;
+  --primitives-light-brown-drab-2: #ECE2E7;
+  --primitives-light-brown-drab-3: #DDCBD3;
+  --primitives-light-brown-drab-4: #CDB3BF;
+  --primitives-light-brown-drab-5: #BE9CAB;
+  --primitives-light-brown-drab-6: #B08699;
+  --primitives-light-brown-drab-7: #967282;
+  --primitives-light-brown-drab-8: #7D5F6D;
+  --primitives-light-brown-drab-9: #644C57;
+  --primitives-light-brown-drab-10: #4F3C45;
+  /* Sulphur Yellow（蒸栗色 1-10 階） */
+  --primitives-sulphur-yellow-1: #FEFEF8;
+  --primitives-sulphur-yellow-2: #FDFDEE;
+  --primitives-sulphur-yellow-3: #FBFBE0;
+  --primitives-sulphur-yellow-4: #F9F9D2;
+  --primitives-sulphur-yellow-5: #F7F7C5;
+  --primitives-sulphur-yellow-6: #F5F5B8;
+  --primitives-sulphur-yellow-7: #D0D09C;
+  --primitives-sulphur-yellow-8: #AEAE83;
+  --primitives-sulphur-yellow-9: #8C8C69;
+  --primitives-sulphur-yellow-10: #6E6E53;
+  /* Salvia Blue（空色 1-10 階） */
+  --primitives-salvia-blue-1: #F5F9FD;
+  --primitives-salvia-blue-2: #E6F0F9;
+  --primitives-salvia-blue-3: #D2E3F4;
+  --primitives-salvia-blue-4: #BDD7EF;
+  --primitives-salvia-blue-5: #A9CBEB;
+  --primitives-salvia-blue-6: #96BFE6;
+  --primitives-salvia-blue-7: #80A2C4;
+  --primitives-salvia-blue-8: #6B88A3;
+  --primitives-salvia-blue-9: #566D83;
+  --primitives-salvia-blue-10: #445667;
+  /* Black（炭黑中性階 1-13） */
+  --primitives-black-1: #FFFFFF;
+  --primitives-black-2: #FDFDFD;
+  --primitives-black-3: #F6F6F6;
+  --primitives-black-4: #F1F1F1;
+  --primitives-black-5: #DBDBDB;
+  --primitives-black-6: #C4C4C4;
+  --primitives-black-7: #949494;
+  --primitives-black-8: #656565;
+  --primitives-black-9: #525252;
+  --primitives-black-10: #363636;
+  --primitives-black-11: #2E2E2E;
+  --primitives-black-12: #252525;
+  --primitives-black-13: #121212;
+  /* Grey（暖灰中性階 1-13） */
+  --primitives-grey-1: #FFFFFF;
+  --primitives-grey-2: #FEFEFE;
+  --primitives-grey-3: #FAFAFA;
+  --primitives-grey-4: #F7F7F7;
+  --primitives-grey-5: #ECECEC;
+  --primitives-grey-6: #DFDFDF;
+  --primitives-grey-7: #C5C5C5;
+  --primitives-grey-8: #ABABAB;
+  --primitives-grey-9: #A0A0A0;
+  --primitives-grey-10: #919191;
+  --primitives-grey-11: #8D8D8D;
+  --primitives-grey-12: #878787;
+  --primitives-grey-13: #7D7D7D;
+  /* White（純白透明度階 100-1000） */
+  --primitives-white-100: rgba(255, 255, 255, 0.05);
+  --primitives-white-200: rgba(255, 255, 255, 0.10);
+  --primitives-white-300: rgba(255, 255, 255, 0.20);
+  --primitives-white-400: rgba(255, 255, 255, 0.40);
+  --primitives-white-500: rgba(255, 255, 255, 0.70);
+  --primitives-white-600: rgba(255, 255, 255, 0.80);
+  --primitives-white-700: rgba(255, 255, 255, 0.85);
+  --primitives-white-800: rgba(255, 255, 255, 0.90);
+  --primitives-white-900: rgba(255, 255, 255, 0.95);
+  --primitives-white-1000: #FFFFFF;
+  /* Green / Red / Amber（系統狀態色階 100-1000） */
+  --primitives-green-100: #EBFFEE;
+  --primitives-green-200: #CFF7D3;
+  --primitives-green-300: #AFF4C6;
+  --primitives-green-400: #85E0A3;
+  --primitives-green-500: #14AE5C;
+  --primitives-green-600: #009951;
+  --primitives-green-700: #008043;
+  --primitives-green-800: #02542D;
+  --primitives-green-900: #024023;
+  --primitives-green-1000: #062D1B;
+  --primitives-red-100: #FEE9E7;
+  --primitives-red-200: #FDD3D0;
+  --primitives-red-300: #FCB3AD;
+  --primitives-red-400: #F4776A;
+  --primitives-red-500: #EC221F;
+  --primitives-red-600: #C00F0C;
+  --primitives-red-700: #900B09;
+  --primitives-red-800: #690807;
+  --primitives-red-900: #4D0B0A;
+  --primitives-red-1000: #300603;
+  --primitives-amber-100: #FFFBEB;
+  --primitives-amber-200: #FFF1C2;
+  --primitives-amber-300: #FFE8A3;
+  --primitives-amber-400: #E8B931;
+  --primitives-amber-500: #E5A000;
+  --primitives-amber-600: #BF6A02;
+  --primitives-amber-700: #975102;
+  --primitives-amber-800: #682D03;
+  --primitives-amber-900: #522504;
+  --primitives-amber-1000: #401B01;
+
+  /* design.md: light semantic tokens */
+  --sensaicha: var(--primitives-deep-slate-olive-6);
+  --umenezu: var(--primitives-light-brown-drab-6);
+  --mushikuriiro: var(--primitives-sulphur-yellow-6);
+  --mushikuriiro-container: var(--primitives-sulphur-yellow-3);
+  --sorairo: var(--primitives-salvia-blue-6);
+
+  --primary: var(--primitives-deep-slate-olive-6);
+  --on-primary: var(--primitives-white-1000);
+  --primary-container: var(--primitives-deep-slate-olive-2);
+  --on-primary-container: var(--primitives-deep-slate-olive-6);
+  --secondary: var(--primitives-light-brown-drab-6);
+  --on-secondary: var(--primitives-deep-slate-olive-6);
+  --secondary-container: var(--primitives-light-brown-drab-2);
+  --on-secondary-container: var(--primitives-deep-slate-olive-6);
+  --tertiary: var(--primitives-salvia-blue-6);
+  --on-tertiary: var(--primitives-deep-slate-olive-6);
+  --tertiary-container: var(--primitives-salvia-blue-2);
+  --on-tertiary-container: var(--primitives-deep-slate-olive-6);
+
+  --background: var(--primitives-grey-3);
+  --on-background: var(--primitives-black-13);
+  --surface: var(--primitives-grey-2);
+  --on-surface: var(--primitives-black-13);
+  --surface-dim: var(--primitives-grey-6);
+  --surface-bright: var(--primitives-grey-1);
+  --surface-container-lowest: var(--primitives-white-1000);
+  --surface-container-low: var(--primitives-grey-4);
+  --surface-container: var(--primitives-grey-5);
+  --surface-container-high: var(--primitives-grey-6);
+  --surface-container-highest: var(--primitives-grey-7);
+  --surface-variant: var(--primitives-deep-slate-olive-1);
+  --on-surface-variant: var(--primitives-black-9);
+  --outline: var(--primitives-deep-slate-olive-4);
+  --outline-variant: var(--primitives-deep-slate-olive-2);
+  --inverse-surface: var(--primitives-black-12);
+  --inverse-on-surface: var(--primitives-black-3);
+  --inverse-primary: var(--primitives-deep-slate-olive-2);
+  --shadow: var(--primitives-black-13);
+  --scrim: var(--primitives-black-13);
+
+  --error: var(--primitives-red-600);
+  --on-error: var(--primitives-white-1000);
+  --error-container: var(--primitives-red-100);
+  --on-error-container: var(--primitives-red-800);
+  --success: var(--primitives-green-700);
+  --on-success: var(--primitives-white-1000);
+  --success-container: var(--primitives-green-100);
+  --on-success-container: var(--primitives-green-900);
+  --warning: var(--primitives-amber-700);
+  --on-warning: var(--primitives-white-1000);
+  --warning-container: var(--primitives-amber-200);
+  --on-warning-container: var(--primitives-amber-900);
+
+  /* 既有元件相容別名（對應 design.md 語意色） */
+  --foreground: var(--on-background);
+  --card: var(--surface-container-lowest);
+  --card-foreground: var(--on-surface);
+  --muted: var(--surface-container-low);
+  --muted-foreground: var(--on-surface-variant);
+  --border: var(--primitives-grey-5);
+  --border-strong: var(--primitives-grey-7);
+  --input: var(--primitives-grey-5);
+  --ring: var(--primary);
+  --danger: var(--error);
+  --danger-soft: var(--error-container);
+  --warn: var(--warning);
+  --warn-soft: var(--warning-container);
   --radius: 10px;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
+}
+
+.dark {
+  /* design.md: dark semantic tokens */
+  --sensaicha: var(--primitives-sulphur-yellow-6);
+  --umenezu: var(--primitives-light-brown-drab-6);
+  --mushikuriiro: var(--primitives-sulphur-yellow-6);
+  --mushikuriiro-container: var(--primitives-sulphur-yellow-10);
+  --sorairo: var(--primitives-salvia-blue-6);
+
+  --primary: var(--primitives-sulphur-yellow-6);
+  --on-primary: var(--primitives-deep-slate-olive-6);
+  --primary-container: var(--primitives-deep-slate-olive-5);
+  --on-primary-container: var(--primitives-sulphur-yellow-6);
+  --secondary: var(--primitives-light-brown-drab-6);
+  --on-secondary: var(--primitives-deep-slate-olive-6);
+  --secondary-container: var(--primitives-light-brown-drab-10);
+  --on-secondary-container: var(--primitives-light-brown-drab-1);
+  --tertiary: var(--primitives-salvia-blue-6);
+  --on-tertiary: var(--primitives-deep-slate-olive-6);
+  --tertiary-container: var(--primitives-salvia-blue-10);
+  --on-tertiary-container: var(--primitives-salvia-blue-1);
+
+  --background: var(--primitives-black-13);
+  --on-background: var(--primitives-black-4);
+  --surface: var(--primitives-black-13);
+  --on-surface: var(--primitives-black-4);
+  --surface-dim: var(--primitives-black-13);
+  --surface-bright: var(--primitives-black-10);
+  --surface-container-lowest: var(--primitives-deep-slate-olive-10);
+  --surface-container-low: var(--primitives-black-12);
+  --surface-container: var(--primitives-black-11);
+  --surface-container-high: var(--primitives-black-10);
+  --surface-container-highest: var(--primitives-black-9);
+  --surface-variant: var(--primitives-black-10);
+  --on-surface-variant: var(--primitives-black-6);
+  --outline: var(--primitives-black-7);
+  --outline-variant: var(--primitives-black-9);
+  --inverse-surface: var(--primitives-black-4);
+  --inverse-on-surface: var(--primitives-black-12);
+  --inverse-primary: var(--primitives-deep-slate-olive-5);
+  --shadow: var(--primitives-black-13);
+  --scrim: var(--primitives-black-13);
+
+  --error: var(--primitives-red-300);
+  --on-error: var(--primitives-red-900);
+  --error-container: var(--primitives-red-800);
+  --on-error-container: var(--primitives-red-100);
+  --success: var(--primitives-green-400);
+  --on-success: var(--primitives-green-1000);
+  --success-container: var(--primitives-green-800);
+  --on-success-container: var(--primitives-green-100);
+  --warning: var(--primitives-amber-400);
+  --on-warning: var(--primitives-amber-1000);
+  --warning-container: var(--primitives-amber-800);
+  --on-warning-container: var(--primitives-amber-200);
+
+  --foreground: var(--on-background);
+  --card: var(--surface-container);
+  --card-foreground: var(--on-surface);
+  --muted: var(--surface-container-high);
+  --muted-foreground: var(--on-surface-variant);
+  --border: var(--primitives-black-10);
+  --border-strong: var(--primitives-black-7);
+  --input: var(--primitives-black-10);
+  --ring: var(--primary);
+  --danger: var(--error);
+  --danger-soft: var(--error-container);
+  --warn: var(--warning);
+  --warn-soft: var(--warning-container);
 }
 
 @layer base {
@@ -73,7 +305,7 @@ input[type="time"] {
   overflow: hidden !important;
   -webkit-appearance: none;
   appearance: none;
-  background-color: #fff;
+  background-color: var(--surface-container-lowest);
 }
 input[type="date"]::-webkit-date-and-time-value,
 input[type="time"]::-webkit-date-and-time-value { text-align: left; }
@@ -113,4 +345,13 @@ select, input, button {
   content: '';
   position: absolute;
   inset: -10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
