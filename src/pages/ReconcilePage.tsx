@@ -41,7 +41,7 @@ export function ReconcilePage() {
     paymentFilter, setPaymentFilter, subFilter, setSubFilter,
     periodStart, periodEnd, setPeriod,
     setStatementTwd, updateCard, deleteCard, setRate,
-    updateReceipt, deleteReceipt, setReviewMode, openEditor,
+    updateReceipt, requestDeleteReceipt, setReviewMode, openEditor,
     startNewReceipt,
   } = useReceiptStore();
 
@@ -320,7 +320,7 @@ export function ReconcilePage() {
             mode="reconcile"
             highlighted={highlightReceiptId === item.id}
             onEdit={(id) => openEditor(id)}
-            onDelete={(id) => deleteReceipt(id)}
+            onDelete={(id) => requestDeleteReceipt(id)}
             onUpdate={updateReceipt}
           />
         ))}

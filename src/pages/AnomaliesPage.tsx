@@ -20,7 +20,7 @@ function groupByReceipt(anomalies: Anomaly[], receipts: ReceiptItem[]) {
 }
 
 export function AnomaliesPage() {
-  const { receipts, currentTripId, cards, openEditor, deleteReceipt, updateReceipt } = useReceiptStore();
+  const { receipts, currentTripId, cards, openEditor, requestDeleteReceipt, updateReceipt } = useReceiptStore();
   const anomalies = useMemo(
     () => computeAnomalies(receipts, currentTripId),
     [receipts, currentTripId],
@@ -52,7 +52,7 @@ export function AnomaliesPage() {
           cards={cards}
           mode="reconcile"
           onUpdate={updateReceipt}
-          onDelete={deleteReceipt}
+          onDelete={requestDeleteReceipt}
           onEdit={openEditor}
         />
       ))}

@@ -10,7 +10,7 @@ import { useImageUrl } from '@/hooks/useImageUrl';
 export function ReviewPage() {
   const {
     receipts, currentTripId, cards, paymentFilter, subFilter, setReviewMode,
-    reviewReceipt, deleteReceipt, openEditor, periodStart, periodEnd,
+    reviewReceipt, requestDeleteReceipt, openEditor, periodStart, periodEnd,
   } = useReceiptStore();
   const [index, setIndex] = useState(0);
 
@@ -33,7 +33,7 @@ export function ReviewPage() {
 
   if (!item || index >= list.length) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
+      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-slate-50 px-6 text-center">
         <Check className="h-10 w-10 text-success" />
         <p className="mt-3 text-base font-semibold">{!item ? '這個分類沒有收據可核對' : '都比對完了'}</p>
         <p className="mt-1 text-xs text-slate-500 tabular-nums">已確認 {reviewedCount} / {list.length} 筆</p>
@@ -48,7 +48,7 @@ export function ReviewPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-white">
       <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-5 py-3">
         <Button variant="ghost" size="icon" onClick={() => setReviewMode(false)} aria-label="離開核對">
           <X className="h-5 w-5" />
@@ -102,7 +102,7 @@ export function ReviewPage() {
           <Button variant="ghost" className="flex-1" onClick={() => openEditor(item.id)}>
             <Pencil className="h-4 w-4" />有問題・去編輯
           </Button>
-          <Button variant="ghost" className="text-danger" onClick={() => { deleteReceipt(item.id); setIndex((i) => Math.min(i, list.length - 2)); }}>
+          <Button variant="ghost" className="text-danger" onClick={() => { requestDeleteReceipt(item.id); setIndex((i) => Math.min(i, list.length - 2)); }}>
             <Trash2 className="h-4 w-4" />刪除
           </Button>
         </div>

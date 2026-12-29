@@ -130,6 +130,58 @@ test('改已連結收據金額才問是否一起改分帳，不自動覆蓋', as
   await expect(page.getByText('¥1,600')).toBeVisible();
 });
 
+test('刪已連結分帳的收據時問使用者：只刪收據或連分帳一起刪', async ({ page }) => {
+  let calls = 0;
+  await page.route('**/api/parse-receipt', async (route) => {
+    calls += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(draft(calls === 1 ? '拉麵店' : '咖啡店', 1200)),
+    });
+  });
+
+  const importToSplit = async (merchant: string) => {
+    await page.getByRole('button', { name: '分帳' }).click();
+    await page.getByRole('button', { name: '導入收據' }).click();
+    await page.getByRole('button', { name: `導入 ${merchant}` }).click();
+    await page.getByRole('dialog').getByRole('button', { name: '新增分帳' }).click();
+    await expect(page.getByRole('button', { name: `刪除 ${merchant}` })).toBeVisible();
+  };
+
+  await page.goto('/');
+  await page.getByRole('button', { name: '分帳' }).click();
+  await addCompanion(page);
+  await page.getByRole('button', { name: '收據', exact: true }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: 'ramen.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByText('拉麵店')).toBeVisible();
+  await importToSplit('拉麵店');
+
+  await page.getByRole('button', { name: '收據', exact: true }).click();
+  await page.getByRole('button').filter({ hasText: '拉麵店' }).first().click();
+  await page.getByRole('button', { name: '刪除', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '刪除收據' })).toBeVisible();
+  await expect(page.getByText('拉麵店 已連結 1 筆分帳')).toBeVisible();
+  await page.getByRole('button', { name: '只刪收據' }).click();
+  await expect(page.getByText('拉麵店')).toHaveCount(0);
+  await page.getByRole('button', { name: '分帳' }).click();
+  await expect(page.getByRole('button', { name: '刪除 拉麵店' })).toBeVisible();
+
+  await page.getByRole('button', { name: '收據', exact: true }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: 'coffee.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByText('咖啡店')).toBeVisible();
+  await importToSplit('咖啡店');
+
+  await page.getByRole('button', { name: '收據', exact: true }).click();
+  await page.getByRole('button').filter({ hasText: '咖啡店' }).first().click();
+  await page.getByRole('button', { name: '刪除', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '刪除收據' })).toBeVisible();
+  await page.getByRole('button', { name: '連分帳一起刪' }).click();
+  await expect(page.getByText('咖啡店')).toHaveCount(0);
+  await page.getByRole('button', { name: '分帳' }).click();
+  await expect(page.getByRole('button', { name: '刪除 咖啡店' })).toHaveCount(0);
+});
+
 test('分帳頁導入既有收據：不重打 AI，旅伴付就從對帳消失，已導入不再列出', async ({ page }) => {
   let calls = 0;
   await page.route('**/api/parse-receipt', async (route) => {

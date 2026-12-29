@@ -84,6 +84,7 @@ export function ReceiptEditor({
   const saveCard = useReceiptStore((s) => s.saveCard);
   const updateCard = useReceiptStore((s) => s.updateCard);
   const markRecent = useReceiptStore((s) => s.markRecent);
+  const splitLinked = useReceiptStore((s) => s.splitExpenses.some((e) => e.sourceReceiptId === item.id));
   const pay = item.payments[0];
   const initialBrand = normalizeBrand(pay?.providerName);
   const initialCard = cards.find((c) => c.id === pay?.cardId);
@@ -438,7 +439,7 @@ export function ReceiptEditor({
                 variant="outline"
                 className="border-danger/20 text-danger hover:bg-danger-soft"
                 onClick={() => {
-                  if (!window.confirm('刪除這筆明細？')) return;
+                  if (!splitLinked && !window.confirm('刪除這筆明細？')) return;
                   onDelete(item.id);
                   onClose();
                 }}

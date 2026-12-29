@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ReceiptEditor } from '@/components/ReceiptCard';
 import { AmountSyncGuard } from '@/components/AmountSyncDialog';
+import { ReceiptDeleteGuard } from '@/components/ReceiptDeleteDialog';
 import { ReceiptsPage } from '@/pages/ReceiptsPage';
 import { ReconcilePage } from '@/pages/ReconcilePage';
 import { AnomaliesPage } from '@/pages/AnomaliesPage';
@@ -56,7 +57,7 @@ export default function App() {
 
   if (reviewMode) {
     return (
-      <div className="mx-auto min-h-screen max-w-md bg-slate-50 shadow-sm">
+      <div className="mx-auto min-h-screen max-w-md bg-white shadow-sm">
         <ReviewPage />
         <GlobalEditor />
       </div>
@@ -87,7 +88,7 @@ export default function App() {
         <TripManager />
       </div>
 
-      <main className="pb-24">
+      <main className="bg-slate-50 pb-24">
         {activeTab === 'receipts' && <ReceiptsPage />}
         {activeTab === 'reconcile' && <ReconcilePage />}
         {activeTab === 'anomalies' && <AnomaliesPage />}
@@ -137,7 +138,7 @@ function GlobalEditor() {
   const saveNewReceipt = useReceiptStore((s) => s.saveNewReceipt);
   const newReceiptDraft = useReceiptStore((s) => s.newReceiptDraft);
   const replaceReceipt = useReceiptStore((s) => s.replaceReceipt);
-  const deleteReceipt = useReceiptStore((s) => s.deleteReceipt);
+  const requestDeleteReceipt = useReceiptStore((s) => s.requestDeleteReceipt);
   const setReceiptStatus = useReceiptStore((s) => s.setReceiptStatus);
   const markRecent = useReceiptStore((s) => s.markRecent);
   const [photoVersion, setPhotoVersion] = useState(0);
@@ -193,11 +194,12 @@ function GlobalEditor() {
           onUpdate={isNew ? (_id, patch) => saveNewReceipt(patch) : requestReceiptUpdate}
           onRerecognize={isNew ? undefined : rerecognize}
           onReplacePhoto={isNew ? undefined : replacePhoto}
-          onDelete={isNew ? undefined : deleteReceipt}
+          onDelete={isNew ? undefined : requestDeleteReceipt}
           onClose={closeEditor}
         />
       )}
       <AmountSyncGuard />
+      <ReceiptDeleteGuard />
     </>
   );
 }

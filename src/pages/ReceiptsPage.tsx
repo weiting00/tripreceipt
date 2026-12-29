@@ -13,7 +13,7 @@ import { useReceiptUpload } from '@/hooks/useReceiptUpload';
 export function ReceiptsPage() {
   const {
     receipts, trips, currentTripId, cards, demoMode, highlightReceiptId,
-    updateReceipt, deleteReceipt, clearDemoData, openEditor,
+    updateReceipt, requestDeleteReceipt, clearDemoData, openEditor,
   } = useReceiptStore();
   const list = sortByDateTime(receipts.filter((r) => r.tripId === currentTripId));
   const photoRef = useRef<HTMLInputElement>(null);
@@ -103,7 +103,7 @@ export function ReceiptsPage() {
           cards={cards}
           highlighted={highlightReceiptId === item.id}
           onUpdate={updateReceipt}
-          onDelete={deleteReceipt}
+          onDelete={requestDeleteReceipt}
           onEdit={openEditor}
         />
       ))}

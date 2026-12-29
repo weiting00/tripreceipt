@@ -76,6 +76,15 @@ interface ReceiptState {
   requestReceiptUpdate: (id: string, patch: Partial<ReceiptItem>) => void;
   resolveReceiptAmountSync: (updateSplit: boolean) => void;
   dismissReceiptAmountSync: () => void;
+  /** 刪收據時若已連結分帳，先問使用者是否連分帳一起刪（暫態，不入同步）。 */
+  pendingReceiptDelete: {
+    receiptId: string;
+    splitIds: string[];
+    title: string;
+  } | null;
+  requestDeleteReceipt: (id: string) => void;
+  resolveReceiptDelete: (deleteSplits: boolean) => void;
+  dismissReceiptDelete: () => void;
   addReceipt: (item: ReceiptItem) => void;
   addReceipts: (items: ReceiptItem[]) => void;
   setReceiptStatus: (id: string, status: ReceiptItem['status']) => void;
@@ -445,6 +454,31 @@ export const useReceiptStore = create<ReceiptState>((set, get) => ({
     set({ pendingAmountSync: null });
   },
   dismissReceiptAmountSync: () => set({ pendingAmountSync: null }),
+  pendingReceiptDelete: null,
+  requestDeleteReceipt: (id) => {
+    const s = get();
+    const linked = s.splitExpenses.filter((e) => e.sourceReceiptId === id);
+    if (linked.length > 0) {
+      const receipt = s.receipts.find((r) => r.id === id);
+      set({
+        pendingReceiptDelete: {
+          receiptId: id,
+          splitIds: linked.map((e) => e.id),
+          title: receipt?.merchantZh || receipt?.merchantRaw || '未辨識',
+        },
+      });
+      return;
+    }
+    s.deleteReceipt(id);
+  },
+  resolveReceiptDelete: (deleteSplits) => {
+    const p = get().pendingReceiptDelete;
+    if (!p) return;
+    get().deleteReceipt(p.receiptId);
+    if (deleteSplits) p.splitIds.forEach((sid) => get().deleteSplitExpense(sid));
+    set({ pendingReceiptDelete: null });
+  },
+  dismissReceiptDelete: () => set({ pendingReceiptDelete: null }),
   addReceipt: (item) => set((s) => {
     const base = s.demoMode ? s.receipts.filter((r) => !demoReceiptIds.has(r.id)) : s.receipts;
     const norm = normalizeReceiptCards(item, s.cards);
