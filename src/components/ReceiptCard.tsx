@@ -46,7 +46,7 @@ const txLabels: Record<TxType, string> = {
   REFUND: '退款',
 };
 
-function StatusBadges({ item, allItems, highlighted }: { item: ReceiptItem; allItems: ReceiptItem[]; highlighted?: boolean }) {
+export function StatusBadges({ item, allItems, highlighted }: { item: ReceiptItem; allItems: ReceiptItem[]; highlighted?: boolean }) {
   const badges: React.ReactNode[] = [];
   if (highlighted) badges.push(<Badge key="recent" variant="default">剛更新</Badge>);
   if (item.status === 'FAILED') badges.push(<Badge key="failed" variant="danger">解析失敗</Badge>);
@@ -465,7 +465,7 @@ export function ReceiptEditor({
 }
 
 /** 列表上直接講「交通卡 Suica / 現金 / 信用卡 4821」，不要把非信用卡的名字拿去當卡別正規化。 */
-function paymentSummary(item: ReceiptItem, cards: Card[]): string {
+export function paymentSummary(item: ReceiptItem, cards: Card[]): string {
   const parts: string[] = [];
   for (const pay of item.payments) {
     if (pay.type === 'CREDIT_CARD') {

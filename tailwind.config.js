@@ -44,6 +44,12 @@ export default {
           container: 'var(--tertiary-container)',
           'container-foreground': 'var(--on-tertiary-container)',
         },
+        'on-primary': 'var(--on-primary)',
+        'on-primary-container': 'var(--on-primary-container)',
+        'on-secondary': 'var(--on-secondary)',
+        'on-secondary-container': 'var(--on-secondary-container)',
+        'on-tertiary': 'var(--on-tertiary)',
+        'on-tertiary-container': 'var(--on-tertiary-container)',
         // design.md: 表面層級與文字色
         surface: {
           DEFAULT: 'var(--surface)',
@@ -59,6 +65,8 @@ export default {
           'container-highest': 'var(--surface-container-highest)',
         },
         'on-background': 'var(--on-background)',
+        'on-surface': 'var(--on-surface)',
+        'on-surface-variant': 'var(--on-surface-variant)',
         outline: 'var(--outline)',
         'outline-variant': 'var(--outline-variant)',
         inverse: {
@@ -96,6 +104,12 @@ export default {
           container: 'var(--warning-container)',
           'container-foreground': 'var(--on-warning-container)',
         },
+        'on-error': 'var(--on-error)',
+        'on-error-container': 'var(--on-error-container)',
+        'on-success': 'var(--on-success)',
+        'on-success-container': 'var(--on-success-container)',
+        'on-warning': 'var(--on-warning)',
+        'on-warning-container': 'var(--on-warning-container)',
         // warm neutral scale（對應 design.md primitives，保留既有 class 相容性）
         // slate-400/500 在 #FAFAFA 上對比為 5.58:1 / 7.49:1（WCAG AA ≥ 4.5:1）
         slate: {

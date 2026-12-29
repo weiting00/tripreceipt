@@ -475,6 +475,8 @@ Component implementations live as individual HTML sticker sheet files in
 - [x] 觸控區修正：Button/Tabs/Input/Select/Dialog 關閉與 header 控制 ≥ 44×44px（Apple HIG 44pt；WCAG 2.2 AA 下限 24px），11 個 e2e 檢查全過
 - [x] 分帳 tab：獨立帳本、JPY 預設／TWD 可選且分幣別結算、Dashboard 大標示（無明細／結算 Tabs）、分帳頁拍收據／導入已掃描收據並選「誰付的」決定是否進個人對帳、旅伴新增停用（不邀請同步）；已連結收據／分帳的金額分歧與刪除皆由共用 Dialog 交使用者決定；沿用既有 `src/components/ui/*` 與 token，26 個 e2e 檢查全過
 - [x] iOS 狀態列：iOS 26/27 不再用 `theme-color`／`apple-mobile-web-app-status-bar-style` 上色，改取 `body`/`html` 背景或頂部固定元素顏色（[WebKit bug 325807](https://bugs.webkit.org/show_bug.cgi?id=325807)、[ios-pwa-top-blur](https://github.com/rexdotsh/ios-pwa-top-blur)、[aifarmerjapan](https://aifarmerjapan.com/en/iphone-home-screen-app-status-bar-color/)）；故 `body` 用 `var(--card)`（白）與白色 header 同色，內文區維持 `bg-slate-50`，保留既有 meta
+- [x] 對帳頁試做新版視覺：支付方式膠囊列（選中 `primary-container`）、空色「明細總金額」卡片、梅鼠次要按鈕（`Button variant="secondary"`）＋千歳茶主按鈕、蒸栗色支付方式標籤與原幣別金額；既有日期範圍、卡片帳單比對／匯率／分組編輯／新增卡片功能全保留；`Button` 新增 `secondary` variant，`ReceiptCard` 匯出 `StatusBadges`／`paymentSummary` 供對帳列表沿用
+- [x] Tailwind 圓角維持預設（不覆蓋 `borderRadius`；`design.md` 的 `rounded` 僅作尺度參考，避免對話框／按鈕圓角過大）
 - [ ] 重複 pattern 抽出（PageHeader/EmptyState/SummaryCard）— 元件重複 2-3 次再做
 - [ ] Storybook — 元件約 20+ 或多人協作時再做
 

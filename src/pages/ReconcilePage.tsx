@@ -6,8 +6,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { AddCardDialog } from '@/components/AddCardDialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ReceiptCard } from '@/components/ReceiptCard';
+import { ReceiptCard, StatusBadges, paymentSummary } from '@/components/ReceiptCard';
 import { useReceiptStore } from '@/store/useReceiptStore';
 import {
   appEstimateTwd,
@@ -19,6 +18,7 @@ import {
   formatJpy,
   formatTwd,
   matchesPaymentFilter,
+  receiptDisplayAmount,
   sortByDateTime,
 } from '@/logic/calcEngine';
 import { CARD_BRANDS, cleanLast4, defaultCardName, normalizeBrand } from '@/logic/cardGrouping';
@@ -75,31 +75,46 @@ export function ReconcilePage() {
     return order.filter((t) => set.has(t));
   }, [tripItems]);
 
-  const subOptions = useMemo(() => {
-    const options: { value: string; label: string }[] = [];
-    if (isCredit) {
-      let hasUnassigned = false;
-      for (const r of tripItems) {
-        for (const p of r.payments) {
-          if (p.type !== 'CREDIT_CARD') continue;
-          if (p.cardId) {
-            if (!options.some((o) => o.value === p.cardId)) options.push({ value: p.cardId!, label: cards.find((c) => c.id === p.cardId)?.nickname || '未命名卡片' });
-          } else hasUnassigned = true;
-        }
-      }
-      for (const c of cards) { if (!options.some((o) => o.value === c.id)) options.push({ value: c.id, label: c.nickname || defaultCardName(c.brand, c.last4) }); }
-      if (hasUnassigned) options.push({ value: 'none', label: '未分類' });
-    } else if (!isAll) {
-      for (const r of tripItems) {
-        for (const p of r.payments) {
-          if (p.type !== paymentFilter) continue;
-          const name = p.providerName?.trim();
-          if (name && !options.some((o) => o.value === name)) options.push({ value: name, label: name });
-        }
+  const filterChips = useMemo(() => {
+    type Chip = { key: string; label: string; payment: PaymentType | 'ALL'; sub: string | null };
+    const chips: Chip[] = [{ key: 'all', label: '全部支付', payment: 'ALL', sub: null }];
+
+    const creditCards = new Map<string, string>();
+    let hasUnassigned = false;
+    for (const r of tripItems) {
+      for (const p of r.payments) {
+        if (p.type !== 'CREDIT_CARD') continue;
+        if (p.cardId) {
+          if (!creditCards.has(p.cardId)) {
+            creditCards.set(p.cardId, cards.find((c) => c.id === p.cardId)?.nickname || defaultCardName(p.providerName ?? '', p.printedLast4) || '信用卡');
+          }
+        } else hasUnassigned = true;
       }
     }
-    return options;
-  }, [tripItems, isCredit, isAll, paymentFilter, cards]);
+    for (const c of cards) {
+      if (!creditCards.has(c.id)) creditCards.set(c.id, c.nickname || defaultCardName(c.brand, c.last4));
+    }
+    if (creditCards.size + (hasUnassigned ? 1 : 0) > 1) {
+      chips.push({ key: 'credit', label: paymentLabels.CREDIT_CARD, payment: 'CREDIT_CARD', sub: null });
+    }
+    for (const [id, label] of creditCards) chips.push({ key: `card-${id}`, label, payment: 'CREDIT_CARD', sub: id });
+    if (hasUnassigned) chips.push({ key: 'unassigned', label: '未分類', payment: 'CREDIT_CARD', sub: 'none' });
+
+    const otherOrder: PaymentType[] = ['IC_CARD', 'E_PAY', 'CASH'];
+    for (const t of otherOrder) {
+      if (!availablePaymentTypes.includes(t)) continue;
+      chips.push({ key: t, label: paymentLabels[t], payment: t, sub: null });
+      const providers: string[] = [];
+      for (const r of tripItems) {
+        for (const p of r.payments) {
+          const name = p.providerName?.trim();
+          if (p.type === t && name && !providers.includes(name)) providers.push(name);
+        }
+      }
+      for (const prov of providers) chips.push({ key: `${t}-${prov}`, label: prov, payment: t, sub: prov });
+    }
+    return chips;
+  }, [tripItems, cards, availablePaymentTypes]);
 
   const visibleItems = useMemo(() => sortByDateTime(periodItems.filter((r) =>
     matchesPaymentFilter(r, paymentFilter, subFilter))), [periodItems, paymentFilter, subFilter]);
@@ -187,7 +202,7 @@ export function ReconcilePage() {
     <div className="space-y-5 px-5 py-5">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-[12px] text-slate-500">日期範圍</p>
+          <p className="text-[12px] text-on-surface-variant">日期範圍</p>
           <p className="text-[12px] font-medium tabular-nums text-slate-700">{periodLabel}</p>
         </div>
         <Button variant="outline" size="sm" className="h-8" onClick={() => setDateOpen(true)}>
@@ -195,107 +210,85 @@ export function ReconcilePage() {
         </Button>
       </div>
 
-      <Tabs value={paymentFilter} onValueChange={(v) => { setPaymentFilter(v as PaymentType | 'ALL'); setSubFilter(null); }}>
-        <TabsList className="w-full flex-wrap justify-start">
-          <TabsTrigger value="ALL">全部</TabsTrigger>
-          {availablePaymentTypes.map((t) => (
-            <TabsTrigger key={t} value={t}>{paymentLabels[t]}</TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-
-      {isCredit && (
-        <div className="mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          <Button
-            variant={!subFilter ? 'default' : 'outline'}
-            size="sm"
-            className={`shrink-0 rounded-full px-3 ${!subFilter ? '' : 'border-transparent bg-slate-100 text-slate-600'}`}
-            onClick={() => setSubFilter(null)}
-          >
-            全部
-          </Button>
-          {subOptions.map((opt) => (
+      <section className="flex items-center gap-2 overflow-x-auto pb-0.5" role="group" aria-label="支付方式篩選">
+        {filterChips.map((chip) => {
+          const selected = paymentFilter === chip.payment && (subFilter ?? null) === chip.sub;
+          return (
             <Button
-              key={opt.value}
-              variant={subFilter === opt.value ? 'default' : 'outline'}
+              key={chip.key}
+              variant="ghost"
               size="sm"
-              className={`shrink-0 rounded-full px-3 tabular-nums ${
-                subFilter === opt.value ? '' : 'border-transparent bg-slate-100 text-slate-600'
+              aria-pressed={selected}
+              className={`shrink-0 rounded-full px-4 tabular-nums ${
+                selected
+                  ? 'bg-primary-container font-semibold text-on-primary-container hover:bg-primary-container'
+                  : 'bg-surface text-on-surface-variant hover:bg-surface-container'
               }`}
-              onClick={() => setSubFilter(opt.value)}
+              onClick={() => { setPaymentFilter(chip.payment); setSubFilter(chip.sub); }}
             >
-              {opt.label}
-              {activeCardId && subFilter === opt.value && (
-                <span
-                  role="button"
-                  aria-label="編輯卡片分組"
-                  className="ml-1 inline-flex"
-                  onClick={(e) => { e.stopPropagation(); openConfig(); }}
-                >
-                  <Pencil className="h-3 w-3" />
-                </span>
-              )}
+              {chip.label}
             </Button>
-          ))}
-          <AddCardDialog onAdd={(id) => setSubFilter(id)} />
-        </div>
+          );
+        })}
+        {activeCardId && (
+          <Button variant="ghost" size="icon" aria-label="編輯卡片分組" className="shrink-0" onClick={openConfig}>
+            <Pencil className="h-4 w-4" />
+          </Button>
+        )}
+        <AddCardDialog onAdd={(id) => { setPaymentFilter('CREDIT_CARD'); setSubFilter(id); }} />
+      </section>
+
+      {showSummary && (
+        <section className="rounded-lg bg-tertiary-container p-5 text-on-tertiary-container">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-[14px] font-bold">明細總金額</p>
+            <p className="font-mono text-[24px] font-bold leading-[30px] tracking-[-0.5px] tabular-nums">{formatJpy(appJpy)}</p>
+          </div>
+          {!activeCardId && dccTwd !== 0 && (
+            <p className="mt-1 text-[12px] tabular-nums text-on-tertiary-container/80">含台幣結帳 {formatTwd(dccTwd)}</p>
+          )}
+          {activeCardId && (
+            <div className="mt-4 space-y-2">
+              <label className="block text-[12px] font-medium">帳單金額 (NT$)
+                <Input
+                  className="mt-1 bg-surface-container-lowest text-sm font-semibold tabular-nums"
+                  inputMode="numeric"
+                  value={statement || ''}
+                  onChange={(e) => setStatementTwd(activeCardId, currentTripId, Number(e.target.value) || 0)}
+                  placeholder="0"
+                />
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="min-w-0 rounded-lg bg-surface-container-lowest px-2.5 py-2 text-on-surface">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-[12px] text-on-surface-variant">明細換算</p>
+                    <p className="text-base font-semibold tabular-nums text-primary">{appTwd === null ? '—' : formatTwd(appTwd)}</p>
+                  </div>
+                  <div className="mt-1 flex items-center gap-1 text-[12px] text-on-surface-variant">
+                    <span>匯率 1 JPY = {trip?.jpyToTwd ?? '—'} TWD</span>
+                    <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface" aria-label="編輯匯率" onClick={openRate}>
+                      <Pencil className="h-3 w-3" />
+                    </button>
+                  </div>
+                </div>
+                <div className="min-w-0 rounded-lg bg-surface-container-lowest px-2.5 py-2 text-on-surface">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-[12px] text-on-surface-variant">差額</p>
+                    <p className={`text-base font-semibold tabular-nums ${diff === 0 ? 'text-success' : 'text-warn'}`}>
+                      {diff === null ? '—' : formatTwd(Math.abs(diff))}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              {dccTwd !== 0 && <p className="text-[12px] text-on-tertiary-container/80">含台幣結帳 {formatTwd(dccTwd)}</p>}
+            </div>
+          )}
+        </section>
       )}
 
-      <div>
-        {showSummary && (
-          <div className="mt-2 space-y-2">
-            {activeCardId ? (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <label className="block text-[12px] font-medium text-slate-600">帳單金額 (NT$)
-                  <Input
-                    className="mt-1 bg-white text-sm font-semibold tabular-nums"
-                    inputMode="numeric"
-                    value={statement || ''}
-                    onChange={(e) => setStatementTwd(activeCardId, currentTripId, Number(e.target.value) || 0)}
-                    placeholder="0"
-                  />
-                </label>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <div className="min-w-0 rounded-lg bg-white px-2.5 py-2">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-[12px] text-slate-500">明細加總</p>
-                      <p className="text-base font-semibold tabular-nums text-primary">{appTwd === null ? '—' : formatTwd(appTwd)}</p>
-                    </div>
-                    <p className="mt-0.5 text-[12px] tabular-nums text-slate-400">{formatJpy(appJpy)}</p>
-                    <div className="mt-1 flex items-center gap-1 text-[12px] text-slate-400">
-                      <span>匯率 1 JPY = {trip?.jpyToTwd ?? '—'} TWD</span>
-                      <button type="button" className="inline-flex h-5 w-5 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="編輯匯率" onClick={openRate}>
-                        <Pencil className="h-3 w-3" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="min-w-0 rounded-lg bg-white px-2.5 py-2">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-[12px] text-slate-500">差額</p>
-                      <p className={`text-base font-semibold tabular-nums ${diff === 0 ? 'text-success' : 'text-warn'}`}>
-                        {diff === null ? '—' : formatTwd(Math.abs(diff))}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                {dccTwd !== 0 && <p className="mt-2 text-[12px] text-slate-400">含台幣結帳 {formatTwd(dccTwd)}</p>}
-              </div>
-            ) : (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-[12px] text-slate-500">明細加總</p>
-                  <p className="text-base font-semibold tabular-nums text-slate-800">{formatJpy(appJpy)}</p>
-                </div>
-                {dccTwd !== 0 && <p className="mt-1 text-[12px] text-slate-400">含台幣結帳 {formatTwd(dccTwd)}</p>}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
+      <section className="grid grid-cols-2 gap-2" aria-label="對帳操作">
         <Button
-          variant="outline"
+          variant="secondary"
           className="h-11 text-[14px]"
           onClick={() => setReviewMode(true)}
         >
@@ -305,32 +298,67 @@ export function ReconcilePage() {
         <Button className="h-11 text-[14px]" onClick={() => startNewReceipt(activeCardId)}>
           <Plus className="h-4 w-4" />新增明細
         </Button>
-      </div>
+      </section>
 
-      <div className="space-y-2">
+      <section className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[16px] font-bold text-on-surface">收據明細</h2>
+          <span className="text-[12px] text-on-surface-variant tabular-nums">{visibleItems.length}筆</span>
+        </div>
+
         {visibleItems.length === 0 && (
-          <Card><CardContent className="p-5 text-center text-[13px] text-slate-500">這個範圍沒有明細</CardContent></Card>
+          <Card><CardContent className="p-5 text-center text-[13px] text-on-surface-variant">這個範圍沒有明細</CardContent></Card>
         )}
-        {visibleItems.map((item) => (
-          <ReceiptCard
-            key={item.id}
-            item={item}
-            allItems={visibleItems}
-            cards={cards}
-            mode="reconcile"
-            highlighted={highlightReceiptId === item.id}
-            onEdit={(id) => openEditor(id)}
-            onDelete={(id) => requestDeleteReceipt(id)}
-            onUpdate={updateReceipt}
-          />
-        ))}
-      </div>
+
+        <div className="flex flex-col gap-2">
+          {visibleItems.map((item) => {
+            const badges = StatusBadges({ item, allItems: visibleItems, highlighted: highlightReceiptId === item.id });
+            const payLabel = paymentSummary(item, cards);
+            const edit = (id: string) => openEditor(id);
+            return (
+              <Card
+                key={item.id}
+                className="overflow-hidden scroll-mt-3 border-transparent shadow-none"
+                onClick={() => edit(item.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); edit(item.id); } }}
+              >
+                <CardContent className="flex items-stretch justify-between gap-4 p-4">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <h3 className="truncate text-[16px] font-bold text-on-surface">{item.merchantZh || item.merchantRaw || '未辨識'}</h3>
+                    <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">
+                      {item.date ?? '----'} {item.time ?? ''}
+                    </p>
+                    {payLabel && (
+                      <div className="pt-0.5">
+                        <span className="inline-flex rounded-full bg-mushikuriiro-container px-2 py-0.5 text-[12px] font-semibold text-on-surface">
+                          {payLabel}
+                        </span>
+                      </div>
+                    )}
+                    {badges && <div className="mt-1 flex flex-wrap gap-1">{badges}</div>}
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end justify-between gap-1">
+                    <span className="font-mono text-[14px] font-medium text-on-surface tabular-nums">
+                      {receiptDisplayAmount(item)}
+                    </span>
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant" aria-hidden="true">
+                      <Pencil className="h-4 w-4" />
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
 
       <Dialog open={rateOpen} onOpenChange={setRateOpen}>
         <DialogContent>
           <DialogTitle>匯率</DialogTitle>
           <div className="mt-4 space-y-3">
-            <label className="block text-[12px] font-medium text-slate-500">1 JPY = ? TWD
+            <label className="block text-[12px] font-medium text-on-surface-variant">1 JPY = ? TWD
               <Input
                 className="mt-1"
                 inputMode="decimal"
@@ -339,12 +367,12 @@ export function ReconcilePage() {
                 onChange={(e) => setRateDraft(e.target.value)}
               />
             </label>
-            <div className="flex items-center justify-between gap-2 text-[12px] text-slate-500">
+            <div className="flex items-center justify-between gap-2 text-[12px] text-on-surface-variant">
               <span>{rateLoading ? '正在取得即時匯率…' : '已嘗試帶入即時匯率，可手動修改'}</span>
-              <button type="button" className="shrink-0 text-primary underline-offset-2 hover:underline" onClick={() => void fetchLiveRate()}>重新取得</button>
+              <button type="button" className="inline-flex h-11 shrink-0 items-center text-primary underline-offset-2 hover:underline" onClick={() => void fetchLiveRate()}>重新取得</button>
             </div>
           </div>
-          <div className="sticky bottom-0 -mx-5 -mb-5 mt-5 flex gap-2 border-t border-slate-100 bg-white px-5 pb-5 pt-3">
+          <div className="sticky bottom-0 -mx-5 -mb-5 mt-5 flex gap-2 border-t border-surface-container-low bg-surface-container-lowest px-5 pb-5 pt-3">
             <Button variant="outline" className="flex-1" onClick={() => setRateOpen(false)}>取消</Button>
             <Button className="flex-1" onClick={saveRate}>完成</Button>
           </div>
@@ -356,7 +384,7 @@ export function ReconcilePage() {
           <DialogTitle>編輯卡片分組</DialogTitle>
           {activeCardId && (
             <div className="mt-4 space-y-3">
-              <label className="block text-[12px] font-medium text-slate-500">卡別
+              <label className="block text-[12px] font-medium text-on-surface-variant">卡別
                 <Select value={cardBrandDraft} onValueChange={setCardBrandDraft}>
                   <SelectTrigger className="mt-1"><SelectValue placeholder="選擇卡別" /></SelectTrigger>
                   <SelectContent>
@@ -365,7 +393,7 @@ export function ReconcilePage() {
                   </SelectContent>
                 </Select>
               </label>
-              <label className="block text-[12px] font-medium text-slate-500">卡號末四碼
+              <label className="block text-[12px] font-medium text-on-surface-variant">卡號末四碼
                 <Input
                   className="mt-1"
                   inputMode="numeric"
@@ -375,7 +403,7 @@ export function ReconcilePage() {
                   onChange={(e) => setCardLast4Draft(e.target.value.replace(/\D/g, '').slice(0, 4))}
                 />
               </label>
-              <label className="block text-[12px] font-medium text-slate-500">卡片名稱
+              <label className="block text-[12px] font-medium text-on-surface-variant">卡片名稱
                 <Input
                   className="mt-1"
                   placeholder={card ? `${normalizeBrand(card.brand) || ''} ${card.last4 ?? ''}`.trim() || '例如：玉山 Mastercard' : '例如：玉山 Mastercard'}
@@ -400,7 +428,7 @@ export function ReconcilePage() {
             </Button>
           )}
 
-          <div className="sticky bottom-0 -mx-5 -mb-5 mt-5 flex gap-2 border-t border-slate-100 bg-white px-5 pb-5 pt-3">
+          <div className="sticky bottom-0 -mx-5 -mb-5 mt-5 flex gap-2 border-t border-surface-container-low bg-surface-container-lowest px-5 pb-5 pt-3">
             <Button variant="outline" className="flex-1" onClick={() => setConfigOpen(false)}>取消</Button>
             <Button className="flex-1" onClick={saveCardGroup}>完成</Button>
           </div>
@@ -411,14 +439,14 @@ export function ReconcilePage() {
         <DialogContent>
           <DialogTitle>日期範圍</DialogTitle>
           <div className="mt-4 space-y-3">
-            <label className="block text-[12px] font-medium text-slate-500">開始日
+            <label className="block text-[12px] font-medium text-on-surface-variant">開始日
               <Input className="mt-1" type="date" value={periodStart ?? derivedStart ?? ''} onChange={(e) => setPeriod(e.target.value || null, periodEnd ?? derivedEnd ?? null)} />
             </label>
-            <label className="block text-[12px] font-medium text-slate-500">結束日
+            <label className="block text-[12px] font-medium text-on-surface-variant">結束日
               <Input className="mt-1" type="date" value={periodEnd ?? derivedEnd ?? ''} onChange={(e) => setPeriod(periodStart ?? derivedStart ?? null, e.target.value || null)} />
             </label>
           </div>
-          <div className="sticky bottom-0 -mx-5 -mb-5 mt-5 flex gap-2 border-t border-slate-100 bg-white px-5 pb-5 pt-3">
+          <div className="sticky bottom-0 -mx-5 -mb-5 mt-5 flex gap-2 border-t border-surface-container-low bg-surface-container-lowest px-5 pb-5 pt-3">
             <Button variant="outline" className="flex-1" onClick={() => { setPeriod(null, null); setDateOpen(false); }}>清除</Button>
             <Button className="flex-1" onClick={() => setDateOpen(false)}>完成</Button>
           </div>
