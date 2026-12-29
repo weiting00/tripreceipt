@@ -4,7 +4,8 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { estimateSplitTwd, ME, partyLabel } from '@/logic/splitEngine';
+import { estimateSplitTwd, formatSplitAmount, ME, partyLabel } from '@/logic/splitEngine';
+import { AmountSyncDialog } from '@/components/AmountSyncDialog';
 import { useReceiptStore } from '@/store/useReceiptStore';
 import type { ReceiptItem, SplitCurrency, SplitExpense, SplitMode } from '@/types';
 
@@ -55,6 +56,12 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt,
   const [date, setDate] = useState(today());
   const [error, setError] = useState('');
   const [awaitingCompanion, setAwaitingCompanion] = useState(false);
+  const [syncPrompt, setSyncPrompt] = useState<{
+    currency: SplitCurrency;
+    receiptAmount: number;
+    splitAmount: number;
+    commit: (syncReceipt: boolean) => void;
+  } | null>(null);
   const paidByRef = useRef<HTMLButtonElement>(null);
 
   const trip = trips.find((t) => t.id === currentTripId);
@@ -190,14 +197,39 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt,
       sourceReceiptId,
       createdAt: expense?.createdAt ?? new Date().toISOString(),
     };
-    if (expense) updateSplitExpense(expense.id, record);
-    else addSplitExpense(record);
-    // 同一份收據決定是否進個人對帳；沒照片的手動分帳不影響收據。
-    if (sourceReceiptId) updateReceipt(sourceReceiptId, { paidBy });
-    onOpenChange(false);
+    const commit = (syncReceipt: boolean) => {
+      if (expense) updateSplitExpense(expense.id, record);
+      else addSplitExpense(record);
+      // 同一份收據決定是否進個人對帳；沒照片的手動分帳不影響收據。
+      if (sourceReceiptId) {
+        const patch: Partial<ReceiptItem> = syncReceipt
+          ? { paidBy, ...(linkedCurrency === 'JPY' ? { totalJpy: amount } : { dccTwd: amount }) }
+          : { paidBy };
+        updateReceipt(sourceReceiptId, patch);
+      }
+      setSyncPrompt(null);
+      onOpenChange(false);
+    };
+
+    const linkedCurrency = expense?.currency ?? currency;
+    const linkedAmount = linkedReceipt
+      ? (linkedCurrency === 'JPY' ? linkedReceipt.totalJpy : linkedReceipt.dccTwd)
+      : null;
+    if (expense && sourceReceiptId && typeof linkedAmount === 'number'
+      && amount !== linkedAmount && amount !== expense.amount) {
+      setSyncPrompt({
+        currency: linkedCurrency,
+        receiptAmount: linkedAmount,
+        splitAmount: amount,
+        commit,
+      });
+      return;
+    }
+    commit(false);
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogTitle>{expense ? '編輯分帳' : '新增分帳'}</DialogTitle>
@@ -310,5 +342,14 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt,
         </div>
       </DialogContent>
     </Dialog>
+    <AmountSyncDialog
+      open={syncPrompt !== null}
+      onOpenChange={(v) => { if (!v) setSyncPrompt(null); }}
+      receiptAmount={syncPrompt ? formatSplitAmount(syncPrompt.currency, syncPrompt.receiptAmount) : ''}
+      splitAmount={syncPrompt ? formatSplitAmount(syncPrompt.currency, syncPrompt.splitAmount) : ''}
+      onOnlyThis={() => syncPrompt?.commit(false)}
+      onBoth={() => syncPrompt?.commit(true)}
+    />
+    </>
   );
 }

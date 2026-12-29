@@ -298,7 +298,7 @@ Component implementations live as individual HTML sticker sheet files in
 - [x] 視覺／UX 檢查工具：`agent-browser`（A，只讀健檢）＋ `@axe-core/playwright` + tap-target 檢查（D，長期守門，`npm run test:e2e`）
 - [x] 可讀性修正：最小字級調至 12px；warm neutral `slate-400/500` 與 `--muted-foreground` 對比收到 WCAG AA（6 頁 axe color-contrast = 0）
 - [x] 觸控區修正：Button/Tabs/Input/Select/Dialog 關閉與 header 控制 ≥ 44×44px（Apple HIG 44pt；WCAG 2.2 AA 下限 24px），11 個 e2e 檢查全過
-- [x] 分帳 tab：獨立帳本、JPY 預設／TWD 可選且分幣別結算、Dashboard 大標示（無明細／結算 Tabs）、分帳頁拍收據／導入已掃描收據並選「誰付的」決定是否進個人對帳、旅伴新增停用（不邀請同步）；沿用既有 `src/components/ui/*` 與 token，23 個 e2e 檢查全過
+- [x] 分帳 tab：獨立帳本、JPY 預設／TWD 可選且分幣別結算、Dashboard 大標示（無明細／結算 Tabs）、分帳頁拍收據／導入已掃描收據並選「誰付的」決定是否進個人對帳、旅伴新增停用（不邀請同步）；沿用既有 `src/components/ui/*` 與 token，25 個 e2e 檢查全過
 - [ ] 重複 pattern 抽出（PageHeader/EmptyState/SummaryCard）— 元件重複 2-3 次再做
 - [ ] Storybook — 元件約 20+ 或多人協作時再做
 

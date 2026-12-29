@@ -58,6 +58,78 @@ test('沒旅伴時先拍、focus 誰付的，按儲存才引導加旅伴並補�
   await expect(page.getByRole('button', { name: '刪除 拉麵店' })).toBeVisible();
 });
 
+test('改已連結分帳金額才問是否一起改收據，不自動覆蓋', async ({ page }) => {
+  await page.route('**/api/parse-receipt', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(draft('拉麵店', 1200)) });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: '分帳' }).click();
+  await addCompanion(page);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'ramen.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByRole('heading', { name: '新增分帳' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: '新增分帳' }).click();
+  await expect(page.getByRole('button', { name: '刪除 拉麵店' })).toBeVisible();
+
+  await page.getByRole('button', { name: '編輯 拉麵店' }).click();
+  await page.getByPlaceholder('整數圓').fill('1000');
+  await page.getByRole('dialog').getByRole('button', { name: '儲存修改' }).click();
+  await expect(page.getByRole('heading', { name: '金額不同' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('¥1,200')).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('¥1,000')).toBeVisible();
+  await page.getByRole('button', { name: '只改這邊' }).click();
+
+  await page.getByRole('button', { name: '收據', exact: true }).click();
+  await expect(page.getByRole('button').filter({ hasText: '拉麵店' }).first()).toContainText('¥1,200');
+
+  await page.getByRole('button', { name: '分帳' }).click();
+  await page.getByRole('button', { name: '編輯 拉麵店' }).click();
+  await page.getByPlaceholder('整數圓').fill('900');
+  await page.getByRole('dialog').getByRole('button', { name: '儲存修改' }).click();
+  await expect(page.getByRole('heading', { name: '金額不同' })).toBeVisible();
+  await page.getByRole('button', { name: '兩邊一起改' }).click();
+
+  await page.getByRole('button', { name: '收據', exact: true }).click();
+  await expect(page.getByRole('button').filter({ hasText: '拉麵店' }).first()).toContainText('¥900');
+});
+
+test('改已連結收據金額才問是否一起改分帳，不自動覆蓋', async ({ page }) => {
+  await page.route('**/api/parse-receipt', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(draft('拉麵店', 1200)) });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: '分帳' }).click();
+  await addCompanion(page);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'ramen.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByRole('heading', { name: '新增分帳' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: '新增分帳' }).click();
+  await expect(page.getByRole('button', { name: '刪除 拉麵店' })).toBeVisible();
+
+  await page.getByRole('button', { name: '收據', exact: true }).click();
+  await page.getByRole('button').filter({ hasText: '拉麵店' }).first().click();
+  await expect(page.getByRole('heading', { name: '編輯收據' })).toBeVisible();
+  await page.getByPlaceholder('日圓金額').fill('1500');
+  await page.getByRole('button', { name: '儲存修改' }).click();
+  await expect(page.getByRole('heading', { name: '金額不同' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('¥1,500')).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('¥1,200')).toBeVisible();
+  await page.getByRole('button', { name: '只改這邊' }).click();
+
+  await page.getByRole('button', { name: '分帳' }).click();
+  await expect(page.getByText('¥1,200')).toBeVisible();
+
+  await page.getByRole('button', { name: '收據', exact: true }).click();
+  await page.getByRole('button').filter({ hasText: '拉麵店' }).first().click();
+  await page.getByPlaceholder('日圓金額').fill('1600');
+  await page.getByRole('button', { name: '儲存修改' }).click();
+  await expect(page.getByRole('heading', { name: '金額不同' })).toBeVisible();
+  await page.getByRole('button', { name: '兩邊一起改' }).click();
+
+  await page.getByRole('button', { name: '分帳' }).click();
+  await expect(page.getByText('¥1,600')).toBeVisible();
+});
+
 test('分帳頁導入既有收據：不重打 AI，旅伴付就從對帳消失，已導入不再列出', async ({ page }) => {
   let calls = 0;
   await page.route('**/api/parse-receipt', async (route) => {

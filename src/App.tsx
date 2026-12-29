@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ReceiptEditor } from '@/components/ReceiptCard';
+import { AmountSyncGuard } from '@/components/AmountSyncDialog';
 import { ReceiptsPage } from '@/pages/ReceiptsPage';
 import { ReconcilePage } from '@/pages/ReconcilePage';
 import { AnomaliesPage } from '@/pages/AnomaliesPage';
@@ -132,7 +133,7 @@ function GlobalEditor() {
   const closeEditor = useReceiptStore((s) => s.closeEditor);
   const receipts = useReceiptStore((s) => s.receipts);
   const cards = useReceiptStore((s) => s.cards);
-  const updateReceipt = useReceiptStore((s) => s.updateReceipt);
+  const requestReceiptUpdate = useReceiptStore((s) => s.requestReceiptUpdate);
   const saveNewReceipt = useReceiptStore((s) => s.saveNewReceipt);
   const newReceiptDraft = useReceiptStore((s) => s.newReceiptDraft);
   const replaceReceipt = useReceiptStore((s) => s.replaceReceipt);
@@ -181,18 +182,22 @@ function GlobalEditor() {
     }
   };
 
-  if (!item) return null;
   return (
-    <ReceiptEditor
-      item={item}
-      cards={cards}
-      photoVersion={photoVersion}
-      isNew={isNew}
-      onUpdate={isNew ? (_id, patch) => saveNewReceipt(patch) : updateReceipt}
-      onRerecognize={isNew ? undefined : rerecognize}
-      onReplacePhoto={isNew ? undefined : replacePhoto}
-      onDelete={isNew ? undefined : deleteReceipt}
-      onClose={closeEditor}
-    />
+    <>
+      {item && (
+        <ReceiptEditor
+          item={item}
+          cards={cards}
+          photoVersion={photoVersion}
+          isNew={isNew}
+          onUpdate={isNew ? (_id, patch) => saveNewReceipt(patch) : requestReceiptUpdate}
+          onRerecognize={isNew ? undefined : rerecognize}
+          onReplacePhoto={isNew ? undefined : replacePhoto}
+          onDelete={isNew ? undefined : deleteReceipt}
+          onClose={closeEditor}
+        />
+      )}
+      <AmountSyncGuard />
+    </>
   );
 }

@@ -64,6 +64,18 @@ interface ReceiptState {
   setStatementCycle: (cardId: string, tripId: string, start: string, end: string) => void;
   setRate: (tripId: string, rate: number | null) => void;
   updateReceipt: (id: string, patch: Partial<ReceiptItem>) => void;
+  /** 已連結收據／分帳金額分歧時先問使用者，不自動覆蓋（暫態，不入同步）。 */
+  pendingAmountSync: {
+    receiptId: string;
+    splitId: string;
+    currency: SplitCurrency;
+    receiptAmount: number;
+    splitAmount: number;
+    patch: Partial<ReceiptItem>;
+  } | null;
+  requestReceiptUpdate: (id: string, patch: Partial<ReceiptItem>) => void;
+  resolveReceiptAmountSync: (updateSplit: boolean) => void;
+  dismissReceiptAmountSync: () => void;
   addReceipt: (item: ReceiptItem) => void;
   addReceipts: (items: ReceiptItem[]) => void;
   setReceiptStatus: (id: string, status: ReceiptItem['status']) => void;
@@ -400,6 +412,39 @@ export const useReceiptStore = create<ReceiptState>((set, get) => ({
       });
       return { receipts, cards };
     }),
+  pendingAmountSync: null,
+  requestReceiptUpdate: (id, patch) => {
+    const s = get();
+    const old = s.receipts.find((r) => r.id === id);
+    const linked = s.splitExpenses.find((e) => e.sourceReceiptId === id);
+    if (old && linked && ('totalJpy' in patch || 'dccTwd' in patch)) {
+      const cur = linked.currency;
+      const oldAmount = cur === 'JPY' ? old.totalJpy : old.dccTwd;
+      const newAmount = (cur === 'JPY' ? patch.totalJpy : patch.dccTwd) ?? oldAmount;
+      if (typeof newAmount === 'number' && newAmount !== oldAmount && newAmount !== linked.amount) {
+        set({
+          pendingAmountSync: {
+            receiptId: id,
+            splitId: linked.id,
+            currency: cur,
+            receiptAmount: newAmount,
+            splitAmount: linked.amount,
+            patch,
+          },
+        });
+        return;
+      }
+    }
+    s.updateReceipt(id, patch);
+  },
+  resolveReceiptAmountSync: (updateSplit) => {
+    const p = get().pendingAmountSync;
+    if (!p) return;
+    get().updateReceipt(p.receiptId, p.patch);
+    if (updateSplit) get().updateSplitExpense(p.splitId, { amount: p.receiptAmount });
+    set({ pendingAmountSync: null });
+  },
+  dismissReceiptAmountSync: () => set({ pendingAmountSync: null }),
   addReceipt: (item) => set((s) => {
     const base = s.demoMode ? s.receipts.filter((r) => !demoReceiptIds.has(r.id)) : s.receipts;
     const norm = normalizeReceiptCards(item, s.cards);
