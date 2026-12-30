@@ -127,7 +127,7 @@ export function simplifyDebts(balance: Record<string, number>): DebtTransfer[] {
   return out;
 }
 
-/** 與對帳頁同一換算公式：日圓 × 旅程匯率 ×（1＋卡片手續費），四捨五入至整元。 */
+/** 與對帳頁同一換算公式：日圓 × 帳本匯率 ×（1＋卡片手續費），四捨五入至整元。 */
 export function estimateSplitTwd(jpy: number, trip: Trip | undefined, card?: Card): number | null {
   return estimateTwd(jpy, trip, card);
 }

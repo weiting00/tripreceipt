@@ -37,7 +37,7 @@ function hasLocalData(state: ReturnType<typeof syncState>) {
     || state.companions.length > 0
     || state.splitExpenses.length > 0
     || state.settlements.length > 0
-    || state.trips.some((t) => t.id !== 'trip-1' || t.name !== '我的旅程' || t.startDate || t.endDate || t.jpyToTwd !== null);
+    || state.trips.some((t) => t.id !== 'trip-1' || t.name !== '我的帳本' || t.startDate || t.endDate || t.jpyToTwd !== null);
 }
 
 function hasContent(state: {

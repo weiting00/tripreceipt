@@ -262,7 +262,7 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt,
             />
             {currency === 'TWD' && trip?.jpyToTwd != null && Number(baseJpy) > 0 && (
               <Button variant="outline" size="sm" className="mt-2" onClick={() => setAmountStr(convertToTwd(baseJpy))}>
-                用旅程匯率換算
+                用帳本匯率換算
               </Button>
             )}
           </div>

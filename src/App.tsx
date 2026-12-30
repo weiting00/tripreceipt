@@ -78,7 +78,7 @@ export default function App() {
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex items-center gap-1">
               <Select value={currentTripId} onValueChange={setCurrentTrip}>
-                <SelectTrigger aria-label="選擇旅程" className="h-11 max-w-[62vw] rounded-full border-transparent bg-surface px-2.5 font-label text-label-sm font-semibold text-on-surface tabular-nums">
+                <SelectTrigger aria-label="選擇帳本" className="h-11 max-w-[62vw] rounded-full border-transparent bg-surface px-2.5 font-label text-label-sm font-semibold text-on-surface tabular-nums">
                   <BookOpen className="h-3.5 w-3.5 shrink-0 text-on-surface-variant" aria-hidden="true" />
                   <SelectValue />
                 </SelectTrigger>

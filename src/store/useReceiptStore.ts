@@ -103,14 +103,14 @@ interface ReceiptState {
   deleteSplitExpense: (id: string) => void;
   addSettlement: (settlement: SettlementRecord) => void;
   deleteSettlement: (id: string) => void;
-  /** 一鍵複製本旅程全部已掃描收據；依 sourceReceiptId 去重，回傳新增筆數。 */
+  /** 一鍵複製本帳本全部已掃描收據；依 sourceReceiptId 去重，回傳新增筆數。 */
   copyReceiptsToSplits: (tripId: string) => number;
 }
 
 const defaultTripId = 'trip-1';
 
 const defaultTrips: Trip[] = [
-  { id: defaultTripId, name: '我的旅程', startDate: '', endDate: '', jpyToTwd: null },
+  { id: defaultTripId, name: '我的帳本', startDate: '', endDate: '', jpyToTwd: null },
 ];
 
 const defaultCards: Card[] = [];

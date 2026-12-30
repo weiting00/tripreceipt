@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getUserEmail, getUserId, isSyncConfigured, onAuthChange } from '@/services/syncService';
 
-/** ID（登入Email）是最高層級；旅程顯示一起去讀同一份 auth state。 */
+/** ID（登入Email）是最高層級；帳本顯示一起去讀同一份 auth state。 */
 export function useAuthState() {
   const configured = isSyncConfigured();
   const [authed, setAuthed] = useState(false);
