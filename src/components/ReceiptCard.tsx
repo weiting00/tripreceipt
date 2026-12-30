@@ -233,29 +233,29 @@ export function ReceiptEditor({
   const placeholderName = defaultCardName(currentBrand, last4.trim() || item.payments[0]?.printedLast4 || null);
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-50">
-      <div className="mx-auto flex h-full max-w-md flex-col bg-slate-50">
-        <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-4 py-3">
+    <div className="fixed inset-0 z-50 bg-surface-container-low">
+      <div className="mx-auto flex h-full max-w-md flex-col bg-surface-container-low">
+        <div className="flex items-center gap-2 bg-surface-container-lowest px-4 py-3">
           <Button variant="ghost" size="icon" aria-label="返回" onClick={onClose}>
             <ChevronLeft className="h-5 w-5" />
           </Button>
-          <h2 className="text-[18px] font-semibold">{isNew ? '新增明細' : '編輯收據'}</h2>
+          <h2 className="font-title text-title-lg text-on-surface">{isNew ? '新增明細' : '編輯收據'}</h2>
         </div>
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden px-5 py-5 pb-28">
           {!isNew && (
-            <div className="rounded-xl bg-white p-3 shadow-sm">
+            <div className="rounded-lg bg-surface p-4">
               <div className="flex items-center gap-3">
                 {imageUrl ? (
-                  <img src={imageUrl} alt="收據照片" className="h-14 w-14 shrink-0 rounded-lg object-cover bg-slate-100" />
+                  <img src={imageUrl} alt="收據照片" className="h-14 w-14 shrink-0 rounded-lg bg-surface-container object-cover" />
                 ) : (
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-surface-container text-on-surface-variant">
                     <ReceiptIcon className="h-6 w-6" />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium text-slate-800">{item.merchantRaw || '未辨識'}</p>
-                  <p className="text-[12px] text-slate-500">{item.imageId ? '照片已存於本機' : '這筆沒有照片'}</p>
+                  <p className="truncate font-body text-body-md font-medium text-on-surface">{item.merchantRaw || '未辨識'}</p>
+                  <p className="font-body text-label-sm text-on-surface-variant">{item.imageId ? '照片已存於本機' : '這筆沒有照片'}</p>
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -277,19 +277,19 @@ export function ReceiptEditor({
                   {busy ? '辨識中…' : 'AI 重新辨識'}
                 </Button>
               </div>
-              <p className="mt-1.5 text-[12px] text-slate-500">
+              <p className="mt-1.5 font-body text-label-sm text-on-surface-variant">
                 {notice || '找到刷卡單／明細單可重新上傳；手改過的欄位不會被覆蓋，照片會送往 Google 辨識。'}
               </p>
             </div>
           )}
 
           <div className="mt-4 space-y-4">
-            <label className="block text-[12px] font-medium text-slate-500">中文店名
+            <label className="block font-label text-label-lg text-on-surface-variant">中文店名
               <Input className="mt-1" value={merchant} onChange={(e) => setMerchant(e.target.value)} />
             </label>
             <div className="space-y-3">
               <div className="min-w-0">
-                <label htmlFor="receipt-date" className="block text-[12px] font-medium text-slate-500">消費日期（看不清可留空）</label>
+                <label htmlFor="receipt-date" className="block font-label text-label-lg text-on-surface-variant">消費日期（看不清可留空）</label>
                 <Input
                   id="receipt-date"
                   type="date"
@@ -302,7 +302,7 @@ export function ReceiptEditor({
                 {dateError && <p className="mt-1 text-[12px] text-danger">{dateError}</p>}
               </div>
               <div className="min-w-0">
-                <label htmlFor="receipt-time" className="block text-[12px] font-medium text-slate-500">時間（看不清可留空）</label>
+                <label htmlFor="receipt-time" className="block font-label text-label-lg text-on-surface-variant">時間（看不清可留空）</label>
                 <Input
                   id="receipt-time"
                   type="time"
@@ -317,7 +317,7 @@ export function ReceiptEditor({
             </div>
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <span className="flex items-center gap-1 text-[12px] font-medium text-slate-500">金額 <ArrowLeftRight className="h-3 w-3 text-slate-400" /></span>
+                <span className="flex items-center gap-1 font-label text-label-lg text-on-surface-variant">金額 <ArrowLeftRight className="h-3 w-3 text-on-surface-variant" /></span>
                 <Tabs
                   value={amountCurrency}
                   onValueChange={(v) => {
@@ -334,10 +334,10 @@ export function ReceiptEditor({
                 </Tabs>
               </div>
               <Input className="block w-full" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={amountCurrency === 'JPY' ? '日圓金額' : '台幣金額'} />
-              <p className="text-[12px] text-slate-400">用台幣結帳就切到「台幣」，這筆會直接計入估算。</p>
+              <p className="font-body text-label-sm text-on-surface-variant">用台幣結帳就切到「台幣」，這筆會直接計入估算。</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <label className="block text-[12px] font-medium text-slate-500">類型
+              <label className="block font-label text-label-lg text-on-surface-variant">類型
                 <Select value={txType} onValueChange={(v) => setTxType(v as TxType)}>
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -345,7 +345,7 @@ export function ReceiptEditor({
                   </SelectContent>
                 </Select>
               </label>
-              <label className="block text-[12px] font-medium text-slate-500">付款方式
+              <label className="block font-label text-label-lg text-on-surface-variant">付款方式
                 <Select value={type} onValueChange={(v) => setType(v as PaymentType)}>
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -357,7 +357,7 @@ export function ReceiptEditor({
 
             {type === 'CREDIT_CARD' && (
               <div className="space-y-3">
-                <label className="block text-[12px] font-medium text-slate-500">卡別
+                <label className="block font-label text-label-lg text-on-surface-variant">卡別
                   <Select value={brand} onValueChange={setBrand}>
                     <SelectTrigger className="mt-1"><SelectValue placeholder="未辨識" /></SelectTrigger>
                     <SelectContent>
@@ -366,7 +366,7 @@ export function ReceiptEditor({
                     </SelectContent>
                   </Select>
                 </label>
-                <label className="block text-[12px] font-medium text-slate-500">卡號末四碼
+                <label className="block font-label text-label-lg text-on-surface-variant">卡號末四碼
                   <Input
                     className="mt-1"
                     inputMode="numeric"
@@ -376,8 +376,8 @@ export function ReceiptEditor({
                     onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
                   />
                 </label>
-                <div className="border-t border-slate-100 pt-3">
-                  <label className="block text-[12px] font-medium text-slate-500">卡片名稱
+                <div className="border-t border-outline-variant/40 pt-3">
+                  <label className="block font-label text-label-lg text-on-surface-variant">卡片名稱
                     <Select
                       value={pickedCard}
                       onValueChange={(cardId) => {
@@ -420,7 +420,7 @@ export function ReceiptEditor({
               </div>
             )}
             {(type === 'IC_CARD' || type === 'E_PAY') && (
-              <label className="block text-[12px] font-medium text-slate-500">卡片／支付工具名稱
+              <label className="block font-label text-label-lg text-on-surface-variant">卡片／支付工具名稱
                 <Input
                   className="mt-1"
                   placeholder="例如 Suica、LINE Pay"
@@ -432,7 +432,7 @@ export function ReceiptEditor({
           </div>
         </div>
 
-        <div className="border-t border-slate-200 bg-white px-5 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3">
+        <div className="bg-surface-container-lowest px-5 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3">
           <div className="flex gap-2">
             {!isNew && onDelete && (
               <Button
@@ -505,25 +505,25 @@ export function ReceiptCard({
       ref={cardRef}
       className={cn(
         'overflow-hidden scroll-mt-3',
-        item.reviewed && mode === 'reconcile' && 'border-success/30',
-        highlighted && 'border-primary/40 bg-mushikuriiro/25 ring-1 ring-primary/20',
+        item.reviewed && mode === 'reconcile' && 'bg-success-container/40',
+        highlighted && 'bg-mushikuriiro-container/70 ring-1 ring-primary/20',
       )}
     >
-      <div className="p-3" onClick={() => onEdit?.(item.id)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onEdit?.(item.id); }}>
+      <div className="p-4" onClick={() => onEdit?.(item.id)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEdit?.(item.id); } }}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold tabular-nums">
+            <p className="truncate font-title text-title-md text-on-surface">
               {item.merchantZh || item.merchantRaw || '未辨識'}
             </p>
-            <p className="mt-0.5 text-[12px] text-slate-500 tabular-nums">{item.date ?? '----'} {item.time ?? ''}</p>
+            <p className="mt-0.5 font-mono text-label-sm text-on-surface-variant tabular-nums">{item.date ?? '----'} {item.time ?? ''}</p>
           </div>
-          <span className="shrink-0 text-[13px] font-bold tabular-nums">{amount}</span>
+          <span className="shrink-0 font-mono text-mono-md font-medium text-on-surface tabular-nums">{amount}</span>
         </div>
-        <div className="mt-0.5 flex items-end justify-between gap-2">
-          <p className="min-w-0 text-[12px] text-slate-500">
+        <div className="mt-1 flex items-end justify-between gap-2">
+          <p className="min-w-0 font-body text-label-sm text-on-surface-variant">
             {txLabels[item.txType]}{paymentLabel ? ` · ${paymentLabel}` : ''}
           </p>
-          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-400">
+          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-on-surface-variant" aria-hidden="true">
             <Pencil className="h-3.5 w-3.5" />
           </span>
         </div>

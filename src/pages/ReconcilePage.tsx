@@ -203,7 +203,7 @@ export function ReconcilePage() {
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="text-[12px] text-on-surface-variant">日期範圍</p>
-          <p className="text-[12px] font-medium tabular-nums text-slate-700">{periodLabel}</p>
+          <p className="text-[12px] font-medium tabular-nums text-on-surface">{periodLabel}</p>
         </div>
         <Button variant="outline" size="sm" className="h-8" onClick={() => setDateOpen(true)}>
           <CalendarDays className="h-3.5 w-3.5" />日期

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCheck, ReceiptText, Users } from 'lucide-react';
+import { AlertTriangle, BookOpen, CheckCheck, ReceiptText, Users } from 'lucide-react';
 import type { ReceiptItem } from '@/types';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -57,7 +57,7 @@ export default function App() {
 
   if (reviewMode) {
     return (
-      <div className="mx-auto min-h-screen max-w-md bg-white shadow-sm">
+      <div className="mx-auto min-h-screen max-w-md bg-surface-container-low shadow-sm">
         <ReviewPage />
         <GlobalEditor />
       </div>
@@ -65,30 +65,35 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-md bg-slate-50 shadow-sm">
-      {/* ID 是最高層級；旅程在它下面（小而不佔位，預留之後加旅程）。 */}
-      <div className="flex items-center gap-2 border-b border-slate-100 bg-white px-4 py-1.5">
-        <span className="shrink-0 text-[12px] font-bold tracking-wide text-primary">TripReceipt Align</span>
-        <AccountChip />
-      </div>
-      <div className="flex items-center gap-1.5 border-b border-slate-200 bg-white px-3 py-1">
-        <span className="shrink-0 text-[12px] text-slate-400">旅程</span>
-        <Select value={currentTripId} onValueChange={setCurrentTrip}>
-          <SelectTrigger aria-label="選擇旅程" className="h-11 min-w-0 max-w-[72%] flex-1 rounded-full border-transparent bg-slate-50 px-2.5 text-[12px] font-medium text-slate-700 tabular-nums">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {trips.map((t) => (
-              <SelectItem key={t.id} value={t.id}>
-                {t.name}{t.startDate && t.endDate ? ` ${t.startDate.slice(5)}–${t.endDate.slice(5)}` : ''}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <TripManager />
-      </div>
+    <div className="mx-auto min-h-screen max-w-md bg-surface-container-low shadow-sm">
+      <header className="bg-surface-container-low px-5 pb-4 pt-5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex items-center gap-1">
+              <Select value={currentTripId} onValueChange={setCurrentTrip}>
+                <SelectTrigger aria-label="選擇旅程" className="h-11 max-w-[62vw] rounded-full border-transparent bg-surface px-2.5 font-label text-label-sm font-semibold text-on-surface tabular-nums">
+                  <BookOpen className="h-3.5 w-3.5 shrink-0 text-on-surface-variant" aria-hidden="true" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {trips.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.name}{t.startDate && t.endDate ? ` ${t.startDate.slice(5)}–${t.endDate.slice(5)}` : ''}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <TripManager />
+            </div>
+            <h1 className="font-headline text-headline-lg-mobile text-on-surface">
+              {tabs.find((t) => t.key === activeTab)?.label}
+            </h1>
+          </div>
+          <AccountChip />
+        </div>
+      </header>
 
-      <main className="bg-slate-50 pb-24">
+      <main className="bg-surface-container-low pb-24">
         {activeTab === 'receipts' && <ReceiptsPage />}
         {activeTab === 'reconcile' && <ReconcilePage />}
         {activeTab === 'anomalies' && <AnomaliesPage />}
@@ -97,8 +102,8 @@ export default function App() {
 
       <GlobalEditor />
 
-      <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-slate-200 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <div className="flex">
+      <nav aria-label="主導覽" className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 bg-surface-container-lowest px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur">
+        <div className="grid grid-cols-4 items-center gap-1">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.key;
@@ -106,16 +111,19 @@ export default function App() {
               <Button
                 key={tab.key}
                 variant="ghost"
+                aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative flex h-16 flex-1 flex-col gap-0.5 rounded-none text-[12px]',
-                  active ? 'text-primary' : 'text-slate-400',
+                  'relative flex h-14 flex-col gap-0.5 rounded-lg font-label text-label-sm font-semibold',
+                  active
+                    ? 'bg-surface-container-low text-sensaicha hover:bg-surface-container-low'
+                    : 'text-on-surface-variant hover:bg-surface-container-low/60 hover:text-on-surface',
                 )}
                 onClick={() => setActiveTab(tab.key)}
               >
                 <Icon className="h-5 w-5" />
                 {tab.label}
                 {tab.key === 'anomalies' && anomalyCount > 0 && (
-                  <span className="absolute right-[25%] top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[12px] text-white tabular-nums">
+                  <span className="absolute right-[22%] top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 text-[12px] text-on-error tabular-nums">
                     {anomalyCount}
                   </span>
                 )}

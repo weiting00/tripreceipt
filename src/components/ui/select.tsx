@@ -13,14 +13,14 @@ export const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      'flex h-11 w-full min-w-0 items-center justify-between gap-1 rounded-lg border border-surface-container bg-surface-container-lowest px-2.5 py-1.5 text-[13px] text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50 data-[placeholder]:text-slate-400',
+      'flex h-11 w-full min-w-0 items-center justify-between gap-1 rounded-lg border border-outline-variant bg-surface-container-lowest px-2.5 py-1.5 font-body text-body-md text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50 data-[placeholder]:text-on-surface-variant',
       className,
     )}
     {...props}
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+      <ChevronDown className="h-4 w-4 shrink-0 text-on-surface-variant" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
@@ -35,17 +35,17 @@ export const SelectContent = React.forwardRef<
       ref={ref}
       position={position}
       className={cn(
-        'z-[70] max-h-72 min-w-[9rem] overflow-hidden rounded-lg border border-surface-container bg-surface-container-lowest shadow-lg',
+        'z-[70] max-h-72 min-w-[9rem] overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-soft',
         position === 'popper' && 'data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1',
         className,
       )}
       {...props}
     >
-      <SelectPrimitive.ScrollUpButton className="flex h-6 items-center justify-center text-slate-400">
+      <SelectPrimitive.ScrollUpButton className="flex h-6 items-center justify-center text-on-surface-variant">
         <ChevronUp className="h-4 w-4" />
       </SelectPrimitive.ScrollUpButton>
       <SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport>
-      <SelectPrimitive.ScrollDownButton className="flex h-6 items-center justify-center text-slate-400">
+      <SelectPrimitive.ScrollDownButton className="flex h-6 items-center justify-center text-on-surface-variant">
         <ChevronDown className="h-4 w-4" />
       </SelectPrimitive.ScrollDownButton>
     </SelectPrimitive.Content>
@@ -60,7 +60,7 @@ export const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex h-11 cursor-pointer select-none items-center rounded-md pl-2.5 pr-8 text-[13px] text-on-surface outline-none focus:bg-surface-container-low data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+      'relative flex h-11 cursor-pointer select-none items-center rounded-md pl-2.5 pr-8 font-body text-body-md text-on-surface outline-none focus:bg-surface-container-low data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className,
     )}
     {...props}

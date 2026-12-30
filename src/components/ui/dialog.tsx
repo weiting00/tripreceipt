@@ -21,12 +21,12 @@ export const DialogContent = React.forwardRef<
         props.onOpenAutoFocus?.(e);
       }}
       className={cn(
-        'dialog-content z-50 rounded-2xl bg-surface-container-lowest p-5 shadow-xl',
+        'dialog-content z-50 rounded-lg bg-surface-container-lowest p-5',
         className,
       )}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-md text-slate-400 hover:bg-surface-container hover:text-on-surface">
+      <DialogPrimitive.Close className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface">
         <X className="h-4 w-4" />
         <span className="sr-only">關閉</span>
       </DialogPrimitive.Close>
@@ -39,7 +39,7 @@ export const DialogTitle = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 >(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title ref={ref} className={cn('text-lg font-semibold', className)} {...props} />
+  <DialogPrimitive.Title ref={ref} className={cn('font-title text-title-lg text-on-surface', className)} {...props} />
 ));
 DialogTitle.displayName = 'DialogTitle';
 

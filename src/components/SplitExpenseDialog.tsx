@@ -234,12 +234,12 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt,
       <DialogContent>
         <DialogTitle>{expense ? '編輯分帳' : '新增分帳'}</DialogTitle>
         <div className="mt-4 space-y-4">
-          <label className="block text-[12px] font-medium text-slate-500">項目
+          <label className="block font-label text-label-lg text-on-surface-variant">項目
             <Input className="mt-1" value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder="例如 拉麵" />
           </label>
 
           <div>
-            <p className="text-[12px] font-medium text-slate-500">幣別與金額</p>
+            <p className="font-label text-label-lg text-on-surface-variant">幣別與金額</p>
             <Tabs value={currency} onValueChange={(v) => switchCurrency(v as SplitCurrency)} className="mt-1">
               <TabsList className="p-0.5">
                 <TabsTrigger value="JPY" className="px-2.5">¥ 日圓</TabsTrigger>
@@ -268,7 +268,7 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt,
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="block text-[12px] font-medium text-slate-500">誰付的
+            <label className="block font-label text-label-lg text-on-surface-variant">誰付的
               <Select value={paidBy} onValueChange={setPaidBy}>
                 <SelectTrigger ref={paidByRef} className="mt-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -276,7 +276,7 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt,
                 </SelectContent>
               </Select>
             </label>
-            <label className="block text-[12px] font-medium text-slate-500">怎麼分
+            <label className="block font-label text-label-lg text-on-surface-variant">怎麼分
               <Select value={splitMode} onValueChange={(v) => { setSplitMode(v as SplitMode); setError(''); }}>
                 <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -289,7 +289,7 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt,
           </div>
 
           <div>
-            <p className="text-[12px] font-medium text-slate-500">參與分攤</p>
+            <p className="font-label text-label-lg text-on-surface-variant">參與分攤</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {parties.map((id) => {
                 const active = participants.includes(id);
@@ -312,7 +312,7 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt,
 
           {splitMode !== 'EQUAL' && (
             <div className="space-y-2">
-              <p className="text-[12px] font-medium text-slate-500">{weightLabels[splitMode]}</p>
+              <p className="font-label text-label-lg text-on-surface-variant">{weightLabels[splitMode]}</p>
               {participants.map((id) => (
                 <label key={id} className="flex items-center gap-2 text-[12px]">
                   <span className="w-20 shrink-0 truncate">{partyLabel(id, companions)}</span>
@@ -330,7 +330,7 @@ export function SplitExpenseDialog({ open, onOpenChange, expense, sourceReceipt,
             </div>
           )}
 
-          <label className="block text-[12px] font-medium text-slate-500">日期
+          <label className="block font-label text-label-lg text-on-surface-variant">日期
             <Input className="mt-1" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
 

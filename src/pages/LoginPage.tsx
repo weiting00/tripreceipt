@@ -20,19 +20,19 @@ export function LoginPage() {
   if (!isSyncConfigured()) return null;
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md items-center bg-slate-50 px-5 py-8">
+    <div className="mx-auto flex min-h-screen max-w-md items-center bg-surface-container-low px-5 py-8">
       <Card className="w-full p-5">
         <div className="flex items-center gap-2 text-primary">
           <Cloud className="h-5 w-5" />
-          <p className="text-[12px] font-semibold tracking-wide">TripReceipt Align</p>
+          <p className="font-label text-label-lg tracking-wide">TripReceipt Align</p>
         </div>
-        <h1 className="mt-4 font-display text-[28px] font-semibold leading-9 text-slate-900">登入</h1>
-        <p className="mt-2 text-[13px] leading-6 text-slate-600">
+        <h1 className="mt-4 font-headline text-headline-lg text-on-surface">登入</h1>
+        <p className="mt-2 font-body text-body-md leading-6 text-on-surface-variant">
           用 Email 登入後，同一個帳號在不同裝置可以看到同一份資料。
         </p>
 
         <div className="mt-6 space-y-3">
-          <label className="block text-[12px] font-medium text-slate-600">Email
+          <label className="block font-label text-label-lg text-on-surface-variant">Email
             <Input
               className="mt-1"
               type="email"
@@ -56,8 +56,8 @@ export function LoginPage() {
             {linkSent ? '重寄登入連結' : '寄登入連結'}
           </Button>
 
-          {linkSent && <p className="text-[12px] leading-5 text-slate-500">已寄出登入連結，請到 Email 點連結完成登入。</p>}
-          {error && <p className="rounded-lg bg-danger-soft px-3 py-2 text-[12px] text-danger">{error}</p>}
+          {linkSent && <p className="font-body text-label-sm leading-5 text-on-surface-variant">已寄出登入連結，請到 Email 點連結完成登入。</p>}
+          {error && <p className="rounded-lg bg-error-container px-3 py-2 font-body text-label-sm text-on-error-container">{error}</p>}
         </div>
       </Card>
     </div>

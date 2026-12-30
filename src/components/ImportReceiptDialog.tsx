@@ -38,12 +38,12 @@ export function ImportReceiptDialog({ open, onOpenChange, onSelect }: Props) {
       <DialogContent>
         <DialogTitle>導入收據</DialogTitle>
         <div className="mt-4 max-h-[60vh] space-y-2 overflow-y-auto">
-          {candidates.length === 0 && <p className="text-[12px] text-slate-500">沒有可導入的收據</p>}
+          {candidates.length === 0 && <p className="font-body text-label-sm text-on-surface-variant">沒有可導入的收據</p>}
           {candidates.map((r) => (
             <Card key={r.id} className="flex items-center gap-2 p-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] font-medium">{r.merchantZh || r.merchantRaw || '未辨識'}</p>
-                {r.date && <p className="text-[12px] text-slate-500 tabular-nums">{r.date}</p>}
+                {r.date && <p className="font-body text-label-sm text-on-surface-variant tabular-nums">{r.date}</p>}
               </div>
               <span className="shrink-0 text-[14px] font-semibold tabular-nums text-primary">
                 {receiptDisplayAmount(r)}

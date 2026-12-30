@@ -11,10 +11,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     <button
       ref={ref}
       className={cn(
-        'relative inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
+        'relative inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
         variant === 'default' && 'bg-primary text-primary-foreground hover:bg-primary/90',
         variant === 'secondary' && 'bg-secondary-container text-on-secondary-container hover:bg-secondary-container/90',
-        variant === 'outline' && 'border border-surface-container bg-surface-container-lowest text-on-surface hover:bg-surface-container',
+        variant === 'outline' && 'border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container',
         variant === 'ghost' && 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
         variant === 'destructive' && 'bg-error text-on-error hover:bg-error/90',
         variant === 'success' && 'bg-success text-on-success hover:bg-success/90',

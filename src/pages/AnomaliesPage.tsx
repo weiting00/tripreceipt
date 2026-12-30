@@ -30,17 +30,17 @@ export function AnomaliesPage() {
   return (
     <div className="space-y-5 px-5 py-5">
       <div className="flex items-center gap-2">
-        <AlertTriangle className="h-5 w-5 text-warn" />
-        <h1 className="font-display text-[24px] font-semibold leading-8">異常</h1>
-        <span className="ml-auto text-[12px] text-slate-500 tabular-nums">{grouped.length} 筆</span>
+        <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-variant">
+          <AlertTriangle className="h-4 w-4 text-warning" />
+          待確認
+        </span>
+        <span className="ml-auto font-label text-label-sm text-on-surface-variant tabular-nums">{grouped.length} 筆</span>
       </div>
-
-
 
       {grouped.length === 0 && (
         <Card className="p-8 text-center">
-          <p className="text-[13px] font-medium text-success">目前沒有異常</p>
-          <p className="mt-1 text-[12px] text-slate-400">所有收據的資料都完整了。</p>
+          <p className="font-title text-title-md text-success">目前沒有異常</p>
+          <p className="mt-1 font-body text-label-sm text-on-surface-variant">所有收據的資料都完整了。</p>
         </Card>
       )}
 

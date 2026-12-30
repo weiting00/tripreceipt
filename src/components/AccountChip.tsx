@@ -8,34 +8,48 @@ import { useReceiptStore } from '@/store/useReceiptStore';
 export function AccountChip() {
   const { configured, authed, email } = useAuthState();
   const setActiveTab = useReceiptStore((s) => s.setActiveTab);
+  const avatar = (
+    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sensaicha font-title text-title-md text-mushikuriiro" aria-hidden="true">梅</span>
+  );
 
   if (!configured) {
-    return <span className="ml-auto shrink-0 text-[12px] text-slate-400">本機模式</span>;
+    return (
+      <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
+        {avatar}
+        <span className="font-label text-label-sm text-on-surface-variant">本機模式</span>
+      </div>
+    );
   }
   if (!authed) {
     return (
-      <Button
-        variant="ghost"
-        size="sm"
-        className="ml-auto gap-1 px-2 text-[12px] text-slate-500"
-        onClick={() => setActiveTab('receipts')}
-      >
-        <LogIn className="h-3 w-3" />登入 ID
-      </Button>
+      <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
+        {avatar}
+        <Button
+          variant="ghost"
+          size="sm"
+          className="gap-1 px-2 font-label text-label-sm text-on-surface-variant"
+          onClick={() => setActiveTab('receipts')}
+        >
+          <LogIn className="h-3 w-3" />登入 ID
+        </Button>
+      </div>
     );
   }
   return (
-    <div className="ml-auto flex min-w-0 items-center gap-1.5 text-[12px] text-success">
-      <Cloud className="h-3 w-3 shrink-0" />
-      <span className="max-w-[42vw] truncate tabular-nums">{email ?? '已同步'}</span>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="shrink-0 px-1 text-[12px] text-success underline"
-        onClick={() => { void signOut(); }}
-      >
-        登出
-      </Button>
+    <div className="ml-auto flex min-w-0 flex-col items-end gap-1">
+      {avatar}
+      <div className="flex items-center gap-1 font-label text-label-sm text-success">
+        <Cloud className="h-3 w-3 shrink-0" />
+        <span className="max-w-[42vw] truncate tabular-nums">{email ?? '已同步'}</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="shrink-0 px-1 font-label text-label-sm text-success underline"
+          onClick={() => { void signOut(); }}
+        >
+          登出
+        </Button>
+      </div>
     </div>
   );
 }

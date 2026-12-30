@@ -62,7 +62,7 @@ export function CompanionDialog({ open: controlledOpen, onOpenChange }: Props = 
       <DialogContent>
         <DialogTitle>旅伴</DialogTitle>
         <div className="mt-4 space-y-2">
-          {tripCompanions.length === 0 && <p className="text-[12px] text-slate-500">還沒有旅伴</p>}
+          {tripCompanions.length === 0 && <p className="font-body text-label-sm text-on-surface-variant">還沒有旅伴</p>}
           {tripCompanions.map((c) => (
             <Card key={c.id} className="flex items-center gap-2 p-3">
               <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{c.name}</span>
@@ -73,8 +73,8 @@ export function CompanionDialog({ open: controlledOpen, onOpenChange }: Props = 
             </Card>
           ))}
         </div>
-        <div className="mt-4 space-y-2 border-t border-slate-200 pt-4">
-          <label className="block text-[12px] font-medium text-slate-500">新增旅伴
+        <div className="mt-4 space-y-2 border-t border-outline-variant/30 pt-4">
+          <label className="block font-label text-label-lg text-on-surface-variant">新增旅伴
             <Input
               className="mt-1"
               value={name}

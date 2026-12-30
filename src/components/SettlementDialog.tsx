@@ -90,7 +90,7 @@ export function SettlementDialog({ open, onOpenChange, currency: initialCurrency
           </Tabs>
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="block text-[12px] font-medium text-slate-500">誰付給誰
+            <label className="block font-label text-label-lg text-on-surface-variant">誰付給誰
               <Select value={payer} onValueChange={setPayer}>
                 <SelectTrigger className="mt-1"><SelectValue placeholder="付款人" /></SelectTrigger>
                 <SelectContent>
@@ -100,7 +100,7 @@ export function SettlementDialog({ open, onOpenChange, currency: initialCurrency
                 </SelectContent>
               </Select>
             </label>
-            <label className="block text-[12px] font-medium text-slate-500">收款人
+            <label className="block font-label text-label-lg text-on-surface-variant">收款人
               <Select value={receiver} onValueChange={setReceiver}>
                 <SelectTrigger className="mt-1"><SelectValue placeholder="收款人" /></SelectTrigger>
                 <SelectContent>
@@ -112,7 +112,7 @@ export function SettlementDialog({ open, onOpenChange, currency: initialCurrency
             </label>
           </div>
 
-          <label className="block text-[12px] font-medium text-slate-500">金額
+          <label className="block font-label text-label-lg text-on-surface-variant">金額
             <Input
               className="mt-1"
               type="number"
@@ -123,7 +123,7 @@ export function SettlementDialog({ open, onOpenChange, currency: initialCurrency
               onChange={(e) => { setAmountStr(e.target.value); setError(''); }}
             />
           </label>
-          <label className="block text-[12px] font-medium text-slate-500">日期
+          <label className="block font-label text-label-lg text-on-surface-variant">日期
             <Input className="mt-1" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
 

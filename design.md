@@ -477,6 +477,7 @@ Component implementations live as individual HTML sticker sheet files in
 - [x] iOS 狀態列：iOS 26/27 不再用 `theme-color`／`apple-mobile-web-app-status-bar-style` 上色，改取 `body`/`html` 背景或頂部固定元素顏色（[WebKit bug 325807](https://bugs.webkit.org/show_bug.cgi?id=325807)、[ios-pwa-top-blur](https://github.com/rexdotsh/ios-pwa-top-blur)、[aifarmerjapan](https://aifarmerjapan.com/en/iphone-home-screen-app-status-bar-color/)）；故 `body` 用 `var(--card)`（白）與白色 header 同色，內文區維持 `bg-slate-50`，保留既有 meta
 - [x] 對帳頁試做新版視覺：支付方式膠囊列（選中 `primary-container`）、空色「明細總金額」卡片、梅鼠次要按鈕（`Button variant="secondary"`）＋千歳茶主按鈕、蒸栗色支付方式標籤與原幣別金額；既有日期範圍、卡片帳單比對／匯率／分組編輯／新增卡片功能全保留；`Button` 新增 `secondary` variant，`ReceiptCard` 匯出 `StatusBadges`／`paymentSummary` 供對帳列表沿用
 - [x] Tailwind 圓角維持預設（不覆蓋 `borderRadius`；`design.md` 的 `rounded` 僅作尺度參考，避免對話框／按鈕圓角過大）
+- [x] 全頁面視覺對齊（2026-12-30）：共用 header/tab bar 改為 `surface-container-low` / `surface-container-lowest` 語意色、旅程膠囊與千歳茶頭像；收據／異常／分帳／逐筆比對／登入／編輯頁移除重複頁標並改用 design tokens（字級、`on-surface-variant`、`tertiary-container` 結算卡、`secondary` 次要按鈕）；`Card` 預設改為無邊框色階分層（`bg-surface rounded-lg`）；全站清除殘留 `slate-*`／`bg-white` 硬編碼（僅保留語意 token／測試無關程式碼）。功能與流程不變।
 - [ ] 重複 pattern 抽出（PageHeader/EmptyState/SummaryCard）— 元件重複 2-3 次再做
 - [ ] Storybook — 元件約 20+ 或多人協作時再做
 

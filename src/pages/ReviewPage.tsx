@@ -33,10 +33,10 @@ export function ReviewPage() {
 
   if (!item || index >= list.length) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-slate-50 px-6 text-center">
+      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-surface-container-low px-6 text-center">
         <Check className="h-10 w-10 text-success" />
-        <p className="mt-3 text-base font-semibold">{!item ? '這個分類沒有收據可核對' : '都比對完了'}</p>
-        <p className="mt-1 text-xs text-slate-500 tabular-nums">已確認 {reviewedCount} / {list.length} 筆</p>
+        <p className="mt-3 font-title text-title-lg text-on-surface">{!item ? '這個分類沒有收據可核對' : '都比對完了'}</p>
+        <p className="mt-1 font-body text-label-sm text-on-surface-variant tabular-nums">已確認 {reviewedCount} / {list.length} 筆</p>
         <Button className="mt-4" onClick={() => setReviewMode(false)}>回到對帳</Button>
       </div>
     );
@@ -48,26 +48,26 @@ export function ReviewPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-5 py-3">
+    <div className="flex min-h-screen flex-col bg-surface-container-low">
+      <div className="flex items-center gap-2 bg-surface-container-lowest px-5 py-3">
         <Button variant="ghost" size="icon" onClick={() => setReviewMode(false)} aria-label="離開核對">
           <X className="h-5 w-5" />
         </Button>
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold">逐筆核對</p>
-          <p className="text-[12px] text-slate-500 tabular-nums">{filterLabel} · 已確認 {reviewedCount} / {list.length}</p>
+          <p className="font-title text-title-md text-on-surface">逐筆核對</p>
+          <p className="font-label text-label-sm text-on-surface-variant tabular-nums">{filterLabel} · 已確認 {reviewedCount} / {list.length}</p>
         </div>
-        <span className="text-[12px] text-slate-400 tabular-nums">{index + 1} / {list.length}</span>
+        <span className="font-label text-label-sm text-on-surface-variant tabular-nums">{index + 1} / {list.length}</span>
       </div>
 
       <div className="flex-1 px-5 py-5">
         <Card className="p-5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-lg font-bold">{item.merchantZh || item.merchantRaw || '未辨識'}</p>
-              <p className="mt-1 text-xs text-slate-500 tabular-nums">{item.date ?? '----'} {item.time ?? ''}</p>
+              <p className="font-title text-title-lg text-on-surface">{item.merchantZh || item.merchantRaw || '未辨識'}</p>
+              <p className="mt-1 font-mono text-label-sm text-on-surface-variant tabular-nums">{item.date ?? '----'} {item.time ?? ''}</p>
             </div>
-            <span className="shrink-0 text-xl font-bold tabular-nums">
+            <span className="shrink-0 font-mono text-mono-lg text-on-surface tabular-nums">
               {receiptDisplayAmount(item)}
             </span>
           </div>
@@ -78,12 +78,12 @@ export function ReviewPage() {
             {item.reviewed && <Badge variant="success">已確認</Badge>}
           </div>
 
-          <div className="mt-4 overflow-hidden rounded-lg bg-slate-100">
+          <div className="mt-4 overflow-hidden rounded-lg bg-surface-container-low">
             {imageUrl ? (
               <img src={imageUrl} alt="收據照片" className="max-h-[50vh] w-full object-contain" />
             ) : (
-              <div className="flex h-40 items-center justify-center text-slate-400">
-                <span className="text-xs">{item.imageId ? '照片載入中…' : '這筆沒有照片'}</span>
+              <div className="flex h-40 items-center justify-center text-on-surface-variant">
+                <span className="font-body text-label-sm">{item.imageId ? '照片載入中…' : '這筆沒有照片'}</span>
               </div>
             )}
           </div>

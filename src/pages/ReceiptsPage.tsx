@@ -24,13 +24,12 @@ export function ReceiptsPage() {
   const syncOn = syncConfigured && authed;
   return (
     <div className="space-y-5 px-5 py-5">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-[24px] font-semibold leading-8">收據</h1>
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {syncOn ? (
-            <span className="inline-flex items-center gap-1 text-[12px] text-success"><Cloud className="h-3 w-3" />雲端同步中</span>
+            <span className="inline-flex items-center gap-1 font-label text-label-sm text-success"><Cloud className="h-3 w-3" />雲端同步中</span>
           ) : (
-            <span className="text-[12px] text-warn">只存這台裝置</span>
+            <span className="font-label text-label-sm text-warning">只存這台裝置</span>
           )}
           {demoMode && <Badge variant="neutral">示範資料</Badge>}
         </div>
@@ -47,52 +46,52 @@ export function ReceiptsPage() {
       />
 
       <Card className="p-4">
-        <Button className="h-12 w-full text-[15px]" onClick={() => photoRef.current?.click()}>
+        <Button className="h-12 w-full" onClick={() => photoRef.current?.click()}>
           <Plus className="h-5 w-5" />新增收據
         </Button>
         {demoMode && receipts.some((r) => r.tripId === currentTripId) && (
-          <Button variant="ghost" size="sm" className="mt-2 w-full text-slate-500" onClick={clearDemoData}>
+          <Button variant="ghost" size="sm" className="mt-2 w-full text-on-surface-variant" onClick={clearDemoData}>
             清空示範資料
           </Button>
         )}
       </Card>
 
       {uploading > 0 && (
-        <p className="flex items-center gap-1.5 text-[12px] text-primary">
+        <p className="flex items-center gap-1.5 font-label text-label-sm text-primary">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />正在辨識 {uploading} 張…
         </p>
       )}
       {!syncConfigured && (
         <Card className="p-4">
-          <p className="text-[13px] font-medium">雲端同步（避免資料遺失）</p>
-          <p className="mt-1 text-[12px] leading-5 text-slate-500">
+          <p className="font-title text-title-md text-on-surface">雲端同步（避免資料遺失）</p>
+          <p className="mt-1 font-body text-label-sm leading-5 text-on-surface-variant">
             還沒設定雲端，資料目前只在這台裝置。設定後用同一個 Email 登入，不同裝置也能看到同一份資料。
           </p>
         </Card>
       )}
       {error && (
-        <div className="flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-[12px] text-danger">
+        <div className="flex items-start gap-2 rounded-lg bg-error-container px-3 py-2 font-body text-label-sm text-on-error-container">
           <span className="min-w-0 flex-1">
             {error}
             {error.includes('GEMINI_API_KEY') && (
-              <span className="mt-1 block text-danger/80">請在專案資料夾建立 .env，填入 GEMINI_API_KEY=你的金鑰，然後重啟 npm run dev。</span>
+              <span className="mt-1 block opacity-90">請在專案資料夾建立 .env，填入 GEMINI_API_KEY=你的金鑰，然後重啟 npm run dev。</span>
             )}
           </span>
           <Button
             variant="ghost"
             size="icon"
             aria-label="關閉錯誤訊息"
-            className="h-5 w-5 shrink-0 text-danger"
+            className="h-11 w-11 shrink-0 text-on-error-container"
             onClick={() => setError('')}
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-4 w-4" />
           </Button>
         </div>
       )}
 
       <div className="flex items-center gap-2 pt-2">
-        <span className="text-[14px] font-semibold">收據列表</span>
-        <span className="ml-auto text-[12px] text-slate-500 tabular-nums">{list.length} 筆</span>
+        <span className="font-title text-title-md text-on-surface">收據列表</span>
+        <span className="ml-auto font-label text-label-sm text-on-surface-variant tabular-nums">{list.length} 筆</span>
       </div>
 
       {list.map((item) => (

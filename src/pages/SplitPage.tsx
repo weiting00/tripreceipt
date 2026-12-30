@@ -88,19 +88,18 @@ export function SplitPage() {
   return (
     <div className="space-y-5 px-5 py-5">
       <div className="flex items-center gap-2">
-        <h1 className="font-display text-[24px] font-semibold leading-8">分帳</h1>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setCompanionOpen(true)}>旅伴</Button>
+          <Button variant="secondary" size="sm" onClick={() => setCompanionOpen(true)}>旅伴</Button>
           <Button size="sm" onClick={openNew}>新增分帳</Button>
         </div>
       </div>
 
-      <Card className="space-y-4 p-4">
+      <Card className="space-y-4 bg-tertiary-container p-5 text-on-tertiary-container">
         <div className="flex flex-wrap items-center gap-2">
           {myLines.length === 0 ? (
-            <p className="font-display text-[24px] font-semibold text-primary">已結清</p>
+            <p className="font-headline text-headline-lg-mobile">已結清</p>
           ) : myLines.map(({ cur, v }) => (
-            <p key={cur} className="font-display text-[24px] font-semibold tabular-nums text-primary">
+            <p key={cur} className="font-mono text-mono-lg tabular-nums">
               {v > 0 ? '我該收' : '我該付'} {formatSplitAmount(cur, Math.abs(v))}
             </p>
           ))}
@@ -112,11 +111,11 @@ export function SplitPage() {
           if (entries.length === 0) return null;
           const transfers = simplifyDebts(bal);
           return (
-            <div key={cur} className="space-y-3 border-t border-slate-100 pt-3">
-              <p className="text-[14px] font-semibold text-primary">{currencyLabels[cur]}</p>
-              <Card className="divide-y divide-slate-100">
+            <div key={cur} className="space-y-3 border-t border-on-tertiary-container/10 pt-3">
+              <p className="font-title text-title-md">{currencyLabels[cur]}</p>
+              <Card className="divide-y divide-surface-container-low bg-surface-container-lowest">
                 {entries.map(([id, v]) => (
-                  <div key={id} className="flex items-center justify-between px-4 py-2.5 text-[13px]">
+                  <div key={id} className="flex items-center justify-between px-4 py-2.5 font-body text-body-md text-on-surface">
                     <span className="truncate">{partyLabel(id, companions)}</span>
                     <span className={v > 0 ? 'font-medium tabular-nums text-success' : 'font-medium tabular-nums text-danger'}>
                       {v > 0 ? '該收' : '該付'} {formatSplitAmount(cur, Math.abs(v))}
@@ -126,13 +125,13 @@ export function SplitPage() {
               </Card>
 
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[12px] font-medium text-slate-500">建議還款</p>
-                <Button size="sm" onClick={() => openSettlement({ currency: cur })}>記一筆還款</Button>
+                <p className="font-label text-label-sm font-semibold">建議還款</p>
+                <Button size="sm" variant="secondary" onClick={() => openSettlement({ currency: cur })}>記一筆還款</Button>
               </div>
               {transfers.length > 0 && (
-                <Card className="divide-y divide-slate-100">
+                <Card className="divide-y divide-surface-container-low bg-surface-container-lowest">
                   {transfers.map((t) => (
-                    <div key={`${t.fromId}-${t.toId}`} className="flex items-center justify-between gap-2 px-4 py-2.5 text-[13px]">
+                    <div key={`${t.fromId}-${t.toId}`} className="flex items-center justify-between gap-2 px-4 py-2.5 font-body text-body-md text-on-surface">
                       <span className="min-w-0 truncate">
                         {partyLabel(t.fromId, companions)} → {partyLabel(t.toId, companions)}
                       </span>
@@ -152,13 +151,13 @@ export function SplitPage() {
               )}
 
               {tripSettlements.some((s) => s.currency === cur) && (
-                <p className="text-[12px] font-medium text-slate-500">還款紀錄</p>
+                <p className="font-label text-label-sm font-semibold">還款紀錄</p>
               )}
               {tripSettlements.filter((s) => s.currency === cur).map((s) => (
-                <Card key={s.id} className="flex items-center gap-2 px-4 py-2.5 text-[13px]">
+                <Card key={s.id} className="flex items-center gap-2 bg-surface-container-lowest px-4 py-2.5 font-body text-body-md text-on-surface">
                   <div className="min-w-0 flex-1">
                     <p className="truncate">{partyLabel(s.fromId, companions)} → {partyLabel(s.toId, companions)}</p>
-                    <p className="text-[12px] text-slate-500 tabular-nums">{s.date}</p>
+                    <p className="font-label text-label-sm text-on-surface-variant tabular-nums">{s.date}</p>
                   </div>
                   <span className="font-semibold tabular-nums">{formatSplitAmount(cur, s.amount)}</span>
                   <Button variant="ghost" size="icon" className="text-danger" aria-label="刪除還款紀錄" onClick={() => deleteSettlement(s.id)}>
@@ -188,29 +187,29 @@ export function SplitPage() {
           }}
         />
         <Card className="space-y-2 p-4">
-          <Button className="h-12 w-full text-[15px]" onClick={openPick}>
+          <Button className="h-12 w-full" onClick={openPick}>
             <Plus className="h-5 w-5" />拍收據
           </Button>
-          <Button variant="outline" className="h-12 w-full text-[15px]" onClick={() => setImportOpen(true)}>
+          <Button variant="secondary" className="h-12 w-full" onClick={() => setImportOpen(true)}>
             <ImagePlus className="h-5 w-5" />導入收據
           </Button>
         </Card>
         {uploading > 0 && (
-          <p className="flex items-center gap-1.5 text-[12px] text-primary">
+          <p className="flex items-center gap-1.5 font-label text-label-sm text-primary">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />正在辨識 {uploading} 張…
           </p>
         )}
-        {error && <p className="text-[12px] text-danger">{error}</p>}
-        {tripExpenses.length === 0 && <p className="text-[12px] text-slate-500">還沒有分帳</p>}
+        {error && <p className="font-body text-label-sm text-danger">{error}</p>}
+        {tripExpenses.length === 0 && <p className="font-body text-label-sm text-on-surface-variant">還沒有分帳</p>}
         {tripExpenses.map((e) => (
           <Card key={e.id} className="p-4">
             <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 flex-1 text-[14px] font-medium">{e.title}</p>
-              <p className="shrink-0 text-[16px] font-semibold tabular-nums text-primary">
+              <p className="min-w-0 flex-1 font-title text-title-md text-on-surface">{e.title}</p>
+              <p className="shrink-0 font-mono text-mono-md font-medium tabular-nums text-on-surface">
                 {formatSplitAmount(e.currency, e.amount)}
               </p>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-slate-500">
+            <div className="mt-2 flex flex-wrap items-center gap-2 font-label text-label-sm text-on-surface-variant">
               <Badge variant="neutral">{modeLabels[e.splitMode]}</Badge>
               <span>{partyLabel(e.paidBy, companions)} 付</span>
               {e.date && <span className="tabular-nums">{e.date}</span>}

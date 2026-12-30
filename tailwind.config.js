@@ -142,6 +142,10 @@ export default {
       fontFamily: {
         sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
         display: ['"Gelasio"', '"Noto Sans TC"', 'serif'],
+        headline: ['"Gelasio"', '"Noto Sans TC"', 'serif'],
+        title: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+        body: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+        label: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"Spline Sans Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       // design.md: Typography scale
@@ -168,6 +172,7 @@ export default {
         'surface-exit': '160ms',
       },
       transitionTimingFunction: {
+        'state-change': 'ease-out',
         'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
         'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
       },
