@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Cloud, Loader2, Plus, X } from 'lucide-react';
+import { Loader2, Plus, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -7,7 +7,6 @@ import { ReceiptCard } from '@/components/ReceiptCard';
 import { useReceiptStore } from '@/store/useReceiptStore';
 import { sortByDateTime } from '@/logic/calcEngine';
 import { isSyncConfigured } from '@/services/syncService';
-import { useAuthState } from '@/hooks/useAuthState';
 import { useReceiptUpload } from '@/hooks/useReceiptUpload';
 
 export function ReceiptsPage() {
@@ -18,22 +17,15 @@ export function ReceiptsPage() {
   const list = sortByDateTime(receipts.filter((r) => r.tripId === currentTripId));
   const photoRef = useRef<HTMLInputElement>(null);
   const { uploading, error, setError, handleFiles } = useReceiptUpload();
-  const { authed } = useAuthState();
 
   const syncConfigured = isSyncConfigured();
-  const syncOn = syncConfigured && authed;
   return (
     <div className="space-y-5 px-5 py-5">
-      <div className="flex items-center justify-between gap-2">
+      {demoMode && (
         <div className="flex items-center gap-2">
-          {syncOn ? (
-            <span className="inline-flex items-center gap-1 font-label text-label-sm text-success"><Cloud className="h-3 w-3" />雲端同步中</span>
-          ) : (
-            <span className="font-label text-label-sm text-warning">只存這台裝置</span>
-          )}
-          {demoMode && <Badge variant="neutral">示範資料</Badge>}
+          <Badge variant="neutral">示範資料</Badge>
         </div>
-      </div>
+      )}
 
       {/* 原生檔案選擇器：桌機開檔案視窗；iOS/Android 由系統問拍照／相簿／檔案。 */}
       <input

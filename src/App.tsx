@@ -20,6 +20,7 @@ import { AccountChip } from '@/components/AccountChip';
 import { computeAnomalies } from '@/logic/calcEngine';
 import { useVisualViewport } from '@/hooks/useVisualViewport';
 import { loadImage, saveImage } from '@/services/storageService';
+import { isSyncConfigured } from '@/services/syncService';
 import { prepareImage } from '@/services/imageService';
 import { uploadImageIfNeeded } from '@/services/syncService';
 import { applyDraft, getProvider } from '@/services/aiService';
@@ -94,6 +95,7 @@ export default function App() {
             <h1 className="font-headline text-headline-lg-mobile text-on-surface">
               {tabs.find((t) => t.key === activeTab)?.label}
             </h1>
+            {!isSyncConfigured() && <span className="font-label text-label-sm text-warning">只存這台裝置</span>}
           </div>
           <AccountChip />
         </div>
