@@ -35,6 +35,8 @@ interface ReceiptState {
   markRecent: (id: string | null) => void;
   reviewMode: boolean;
   reviewReturnTab: TabKey | null;
+  accountOpen: boolean;
+  setAccountOpen: (open: boolean) => void;
   hydrated: boolean;
   demoMode: boolean;
 
@@ -233,6 +235,7 @@ export const useReceiptStore = create<ReceiptState>((set, get) => ({
   highlightReceiptId: null,
   markRecent: (highlightReceiptId) => set({ highlightReceiptId }),
   reviewMode: false,
+  accountOpen: false,
   reviewReturnTab: null,
   hydrated: false,
   demoMode: false,
@@ -342,6 +345,7 @@ export const useReceiptStore = create<ReceiptState>((set, get) => ({
   setReviewMode: (on) => set((s) => on
     ? { reviewMode: true, reviewReturnTab: s.activeTab }
     : { reviewMode: false, activeTab: s.reviewReturnTab ?? s.activeTab, reviewReturnTab: null }),
+  setAccountOpen: (accountOpen) => set({ accountOpen }),
 
   addTrip: (trip) => set((s) => ({ trips: [...s.trips, trip], currentTripId: trip.id })),
   addCard: (card) => set((s) => ({ cards: [...s.cards, card], selectedCardId: card.id })),

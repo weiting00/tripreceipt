@@ -202,10 +202,10 @@ export function ReconcilePage() {
     <div className="space-y-5 px-5 py-5">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-[12px] text-on-surface-variant">日期範圍</p>
-          <p className="text-[12px] font-medium tabular-nums text-on-surface">{periodLabel}</p>
+          <p className="font-label text-label-sm text-on-surface-variant">日期範圍</p>
+          <p className="font-label text-label-sm font-medium tabular-nums text-on-surface">{periodLabel}</p>
         </div>
-        <Button variant="outline" size="sm" className="h-8" onClick={() => setDateOpen(true)}>
+        <Button variant="outline" size="sm" onClick={() => setDateOpen(true)}>
           <CalendarDays className="h-3.5 w-3.5" />日期
         </Button>
       </div>
@@ -213,28 +213,47 @@ export function ReconcilePage() {
       <section className="flex items-center gap-2 overflow-x-auto pb-0.5" role="group" aria-label="支付方式篩選">
         {filterChips.map((chip) => {
           const selected = paymentFilter === chip.payment && (subFilter ?? null) === chip.sub;
+          const isActiveCard = selected && chip.payment === 'CREDIT_CARD' && !!chip.sub;
+          const pillTone = selected
+            ? 'bg-primary-container text-on-primary-container'
+            : 'bg-surface text-on-surface-variant';
+          if (isActiveCard) {
+            return (
+              <div key={chip.key} className="relative inline-flex min-h-[44px] shrink-0 items-center">
+                <span className={`pointer-events-none absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 rounded-full ${pillTone}`} aria-hidden="true" />
+                <button
+                  type="button"
+                  aria-pressed={selected}
+                  className="relative inline-flex min-h-[44px] items-center rounded-l-full pl-3 pr-1 font-label text-label-sm font-medium tabular-nums text-on-primary-container"
+                  onClick={() => { setPaymentFilter(chip.payment); setSubFilter(chip.sub); }}
+                >
+                  {chip.label}
+                </button>
+                <button
+                  type="button"
+                  aria-label="編輯卡片分組"
+                  className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-full pr-1 text-on-primary-container"
+                  onClick={openConfig}
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            );
+          }
           return (
-            <Button
+            <button
               key={chip.key}
-              variant="ghost"
-              size="sm"
+              type="button"
               aria-pressed={selected}
-              className={`shrink-0 rounded-full px-4 tabular-nums ${
-                selected
-                  ? 'bg-primary-container font-semibold text-on-primary-container hover:bg-primary-container'
-                  : 'bg-surface text-on-surface-variant hover:bg-surface-container'
-              }`}
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full px-0.5"
               onClick={() => { setPaymentFilter(chip.payment); setSubFilter(chip.sub); }}
             >
-              {chip.label}
-            </Button>
+              <span className={`inline-flex items-center rounded-full px-3 py-1.5 font-label text-label-sm font-medium tabular-nums ${pillTone}`}>
+                {chip.label}
+              </span>
+            </button>
           );
         })}
-        {activeCardId && (
-          <Button variant="ghost" size="icon" aria-label="編輯卡片分組" className="shrink-0" onClick={openConfig}>
-            <Pencil className="h-4 w-4" />
-          </Button>
-        )}
         <AddCardDialog onAdd={(id) => { setPaymentFilter('CREDIT_CARD'); setSubFilter(id); }} />
       </section>
 

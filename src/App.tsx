@@ -13,6 +13,7 @@ import { AnomaliesPage } from '@/pages/AnomaliesPage';
 import { SplitPage } from '@/pages/SplitPage';
 import { ReviewPage } from '@/pages/ReviewPage';
 import { LoginPage } from '@/pages/LoginPage';
+import { AccountPage } from '@/pages/AccountPage';
 import { useReceiptStore, type TabKey } from '@/store/useReceiptStore';
 import { TripManager } from '@/components/TripManager';
 import { AccountChip } from '@/components/AccountChip';
@@ -41,6 +42,7 @@ export default function App() {
   const trips = useReceiptStore((s) => s.trips);
   const setCurrentTrip = useReceiptStore((s) => s.setCurrentTrip);
   const reviewMode = useReceiptStore((s) => s.reviewMode);
+  const accountOpen = useReceiptStore((s) => s.accountOpen);
   const highlightReceiptId = useReceiptStore((s) => s.highlightReceiptId);
   const markRecent = useReceiptStore((s) => s.markRecent);
   const anomalyCount = computeAnomalies(receipts, currentTripId).length;
@@ -53,6 +55,10 @@ export default function App() {
 
   if (configured && !authed) {
     return <LoginPage />;
+  }
+
+  if (accountOpen) {
+    return <AccountPage />;
   }
 
   if (reviewMode) {
